@@ -148,14 +148,14 @@ dash.draw('tv-al', (ul) => {
   const u = tvUn(), d = dash.data('unidades'); ul.replaceChildren();
   if (!u || d.status !== 'ok') return;
   const info = new Map(d.data.map((r) => [r.unidade, r]));
+  const igd = dash.data('instagram'), ig = new Map(igd.status === 'ok' ? igd.data.map((p) => [p.unidade + '|' + p.mes, p]) : []);
   const num = (x) => (x === null || x === undefined || x === '') ? null : +x;
-  const mesNome = gzMeses[+u[0].mes.slice(5) - 1];
   const lst = u.map((r) => {
     const i = info.get(r.unidade) || {}, a = [];
     if (r.ritmo_pct != null && r.ritmo_pct <= -10) a.push('faturamento por dia ' + gzP(r.ritmo_pct) + ' vs mês anterior');
     const g = num(i.nota_google); if (g != null && g < 4.5) a.push('nota ' + gzL.format(',.1f')(g) + ' no Google');
     const pr = num(i.promocoes_ifood_out_pct); if (pr != null && pr > 18) a.push('promoções em ' + gzP0(pr) + ' das vendas do iFood');
-    const po = num(i.posts_instagram_nov); if (po != null && po < 4) a.push(po + (po === 1 ? ' post' : ' posts') + ' no Instagram em ' + mesNome + ' (meta 4)');
+    const po = gzPostsAlerta(num((ig.get(r.unidade + '|' + r.mes) || {}).posts), r.mes); if (po) a.push(po);
     return [r.unidade, a];
   }).filter(([, a]) => a.length).sort((a, b) => b[1].length - a[1].length).slice(0, 8);
   if (!lst.length) { const li = document.createElement('li'); li.textContent = 'Nenhuma unidade com alerta.'; ul.append(li); return; }

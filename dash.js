@@ -1,6 +1,6 @@
 /* Camada mínima que substitui o ambiente do Claude: lê os CSV de /data e desenha a página. */
 (function () {
-  const DATASETS = {vendas: 'data/vendas.csv', unidades: 'data/unidades.csv', hoje: 'data/hoje.csv', hoje_entrega: 'data/hoje_entrega.csv'};
+  const DATASETS = {vendas: 'data/vendas.csv', unidades: 'data/unidades.csv', hoje: 'data/hoje.csv', hoje_entrega: 'data/hoje_entrega.csv', instagram: 'data/instagram.csv'};
   const REFRESH_MS = 5 * 60 * 1000;
   const raw = {}, calcs = {}, draws = {}, mounted = new Map();
   let cache = {}, status = 'loading';
