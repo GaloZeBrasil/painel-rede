@@ -102,7 +102,7 @@ details.gz-det p{font-size:var(--cds-font-size-caption);color:var(--color-fg-mut
           <th data-field="promo_ifood" data-sort="promo_ifood">Promoções iFood (out)</th>
           <th data-field="nota_google" data-sort="nota_google">Google</th>
           <th data-field="nota_ifood" data-sort="nota_ifood">iFood</th>
-          <th data-field="posts_out" data-sort="posts_out">Posts Instagram (out)</th>
+          <th data-field="posts" data-sort="posts">Posts Instagram</th>
         </tr></thead>
         <tbody data-draw="tbody"></tbody>
       </table>
@@ -111,13 +111,13 @@ details.gz-det p{font-size:var(--cds-font-size-caption);color:var(--color-fg-mut
 
   <section id="alertas" class="gz-card">
     <h2 class="gz-h2">Alertas do mês</h2>
-    <p class="gz-note">Queda de 10% ou mais no faturamento sobre o mês anterior, nota no Google abaixo de 4,5, promoções acima de 18% das vendas do iFood, ou menos de 4 posts no Instagram em outubro (a meta da rede).</p>
+    <p class="gz-note">Queda de 10% ou mais no faturamento sobre o mês anterior, nota no Google abaixo de 4,5, promoções acima de 18% das vendas do iFood, ou Instagram abaixo da meta da rede de 4 posts por mês (no mês em andamento, abaixo do ritmo proporcional aos dias corridos).</p>
     <ul class="gz-al" data-draw="alertas" data-source="ranking"></ul>
   </section>
 
   <details class="gz-det" id="notas">
     <summary>De onde vêm os números</summary>
-    <p>Loja: Consumer, sem os pedidos que entram pelo DeliveryHub (que são de aplicativo). iFood: Portal do Parceiro, Financeiro (valor das vendas antes de taxas e promoções). 99Food: portal 99Food, que só mostra os últimos 90 dias; por isso Fazenda Rio Grande e Tatuquara só têm 99Food de setembro em diante, e em Goiânia os meses de fevereiro a agosto são o DeliveryHub menos o iFood. Notas do Google consultadas em 24/11/2026; notas do iFood são dos últimos 90 dias. Posts do Instagram contados no perfil público, que mostra só as 12 publicações mais recentes. Promoções e faturamento líquido do iFood são de outubro de 2026. Juara, Bragança Paulista, Botucatu e Uberlândia ficaram de fora por falta de dados no Consumer.</p>
+    <p>Loja: Consumer, sem os pedidos que entram pelo DeliveryHub (que são de aplicativo). iFood: Portal do Parceiro, Financeiro (valor das vendas antes de taxas e promoções). 99Food: portal 99Food, que só mostra os últimos 90 dias; por isso Fazenda Rio Grande e Tatuquara só têm 99Food de setembro em diante, e em Goiânia os meses de fevereiro a agosto são o DeliveryHub menos o iFood. Notas do Google consultadas em 24/11/2026; notas do iFood são dos últimos 90 dias. Posts do Instagram contados todo dia pela rotina no perfil público de cada unidade, que mostra só as publicações mais recentes; quando o perfil posta mais do que isso, o número é um mínimo. Promoções e faturamento líquido do iFood são de outubro de 2026. Juara, Bragança Paulista, Botucatu e Uberlândia ficaram de fora por falta de dados no Consumer.</p>
   </details>
   <section class="tv" id="tv">
     <div class="tv-bar"><button type="button" class="tv-full">Tela cheia</button><button type="button" class="tv-exit">Sair do modo TV</button></div>
@@ -201,6 +201,12 @@ window.gzMeses = ['janeiro','fevereiro','março','abril','maio','junho','julho',
 window.gzDias = (m) => { const d = dash.data('vendas'); return d.status === 'ok' ? d3.max(d.data.filter((r) => r.mes === m), (r) => +r.dias) : null; };
 window.gzCompleto = (m) => { const d = gzDias(m); return d != null && d >= new Date(+m.slice(0, 4), +m.slice(5), 0).getDate(); };
 window.gzNomeMes = (m) => { const d = gzDias(m); return gzMeses[+m.slice(5) - 1] + (d != null && !gzCompleto(m) ? ' (até ' + String(d).padStart(2, '0') + '/' + m.slice(5) + ')' : ''); };
+window.gzPostsAlerta = (n, m) => {
+  if (n == null || !m) return null;
+  const fim = new Date(+m.slice(0, 4), +m.slice(5), 0).getDate(), d = gzCompleto(m) ? fim : Math.min(gzDias(m) || fim, fim);
+  if (n >= Math.floor(4 * d / fim)) return null;
+  return n + (n === 1 ? ' post' : ' posts') + ' no Instagram em ' + gzMeses[+m.slice(5) - 1] + (d < fim ? ' (ritmo abaixo da meta de 4)' : ' (meta 4)');
+};
 window.gzMes = window.gzMes || null;
 window.dashBeforeDraw = () => { if (!window.gzMes) window.gzMes = gzMesPadrao(); };
 window.gzMesPadrao = () => { const d = dash.data('vendas'); if (d.status !== 'ok') return null; const ms = [...new Set(d.data.map((r) => r.mes))].sort(); const c = ms.filter(gzCompleto); return c.length ? c[c.length - 1] : ms[ms.length - 1]; };
@@ -230,9 +236,10 @@ dash.calc('rede', {
 dash.calc('ranking', {
   title: 'Unidades por mês',
   description: 'Cada unidade em cada mês, com variação sobre o mês anterior, ticket, participação dos apps e os indicadores de avaliação, promoções e Instagram.',
-  inputs: ['vendas', 'unidades'],
-  fn: (vendas, unidades) => {
+  inputs: ['vendas', 'unidades', 'instagram'],
+  fn: (vendas, unidades, instagram) => {
     const info = new Map(unidades.map((u) => [u.unidade, u]));
+    const ig = new Map(instagram.map((p) => [p.unidade + '|' + p.mes, p]));
     const num = (x) => (x === null || x === undefined || x === '') ? null : +x;
     const rows = vendas.map((r) => ({...r})).sort((a, b) => a.unidade.localeCompare(b.unidade) || (a.mes < b.mes ? -1 : 1));
     return rows.map((r, i) => {
@@ -244,7 +251,7 @@ dash.calc('ranking', {
         var_mm: prev && +prev.total_valor > 0 ? Math.round((+r.total_valor / +prev.total_valor - 1) * 1000) / 10 : null,
         ticket: ped ? Math.round(+r.total_valor / ped * 100) / 100 : null,
         apps_pct: Math.round(apps / +r.total_valor * 1000) / 10,
-        promo_ifood: num(u.promocoes_ifood_out_pct), nota_google: num(u.nota_google), nota_ifood: num(u.nota_ifood), posts_out: num(u.posts_instagram_out)};
+        promo_ifood: num(u.promocoes_ifood_out_pct), nota_google: num(u.nota_google), nota_ifood: num(u.nota_ifood), posts: num((ig.get(r.unidade + '|' + r.mes) || {}).posts)};
     });
   }
 });
@@ -256,7 +263,7 @@ window.gzAlertas = (r) => {
   if (r.var_mm != null && r.var_mm <= -10 && gzCompleto(gzMes)) a.push('faturamento ' + gzP(r.var_mm) + ' sobre o mês anterior');
   if (r.nota_google != null && r.nota_google < 4.5) a.push('nota ' + gzL.format(',.1f')(r.nota_google) + ' no Google');
   if (r.promo_ifood != null && r.promo_ifood > 18) a.push('promoções em ' + gzP0(r.promo_ifood) + ' das vendas do iFood');
-  if (r.posts_out != null && r.posts_out < 4) a.push(r.posts_out + (r.posts_out === 1 ? ' post' : ' posts') + ' no Instagram em outubro');
+  const ig = gzPostsAlerta(r.posts, r.mes); if (ig) a.push(ig);
   return a;
 };
 </script>
@@ -362,7 +369,7 @@ dash.draw('tbody', (tb) => {
     dot.setAttribute('aria-label', al === 0 ? 'sem alertas' : al + (al === 1 ? ' alerta' : ' alertas'));
     c0.append(dot, document.createTextNode(r.unidade));
     const vals = [gzR(r.total), gzP(r.var_mm), gzN(r.pedidos), r.ticket == null ? '—' : gzR2(r.ticket), gzP0(r.apps_pct),
-      r.promo_ifood == null ? '—' : gzP0(r.promo_ifood), f1(r.nota_google), f1(r.nota_ifood), r.posts_out == null ? '—' : String(r.posts_out)];
+      r.promo_ifood == null ? '—' : gzP0(r.promo_ifood), f1(r.nota_google), f1(r.nota_ifood), r.posts == null ? '—' : String(r.posts)];
     vals.forEach((v, i) => { const td = tr.insertCell(); td.textContent = v; if (i === 1 && r.var_mm != null) td.className = r.var_mm >= 0 ? 'gz-up' : 'gz-down'; });
   });
   tb.closest('table').querySelectorAll('th[data-sort]').forEach((th) => {
