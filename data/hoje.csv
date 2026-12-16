@@ -1,26 +1,43 @@
 unidade,data,atualizado,canal,pedidos,valor
-Mineiros,2026-12-12,2026-12-12 18:18,Loja,13,437.70
-Mineiros,2026-12-12,2026-12-12 18:18,Cardápio digital,2,220.90
-Patrocínio,2026-12-12,2026-12-12 18:18,Loja,10,491.72
-Patrocínio,2026-12-12,2026-12-12 18:18,Cardápio digital,2,88.48
-Patrocínio,2026-12-12,2026-12-12 18:18,99Food,12,658.84
-Salinas,2026-12-12,2026-12-12 18:18,Loja,24,990.25
-Salinas,2026-12-12,2026-12-12 18:18,Cardápio digital,3,136.10
-Olímpia,2026-12-12,2026-12-12 18:18,Loja,7,364.92
-Olímpia,2026-12-12,2026-12-12 18:18,Cardápio digital,5,304.76
-Olímpia,2026-12-12,2026-12-12 18:18,Apps integrados,7,479.67
-João Monlevade,2026-12-12,2026-12-12 18:18,Loja,4,349.96
-João Monlevade,2026-12-12,2026-12-12 18:18,Cardápio digital,1,91.48
-João Monlevade,2026-12-12,2026-12-12 18:18,Apps integrados,8,597.93
-Formosa,2026-12-12,2026-12-12 18:18,Loja,1,39.99
-Zé do Paraíso,2026-12-12,2026-12-12 18:18,Loja,75,2613.23
-Zé do Paraíso,2026-12-12,2026-12-12 18:18,Apps integrados,2,102.35
-Rio Preto,2026-12-12,2026-12-12 18:18,Loja,26,1087.20
-Rio Preto,2026-12-12,2026-12-12 18:18,Cardápio digital,6,354.33
-Rio Preto,2026-12-12,2026-12-12 18:18,Apps integrados,31,1932.78
-Fazenda Rio Grande,2026-12-12,2026-12-12 18:18,Cardápio digital,1,87.90
-Fazenda Rio Grande,2026-12-12,2026-12-12 18:18,Apps integrados,3,182.13
-Fazenda Rio Grande,2026-12-12,2026-12-12 18:18,99Food,4,332.04
-Goiânia,2026-12-12,2026-12-12 18:18,Apps integrados,1,43.45
-Jataí,2026-12-12,2026-12-12 18:18,Loja,49,1660.03
-Jataí,2026-12-12,2026-12-12 18:18,99Food,7,382.84
+Tatuquara,2026-12-15,2026-12-16 11:00,Loja,1,57.80
+Tatuquara,2026-12-15,2026-12-16 11:00,Cardápio digital,4,306.50
+Tatuquara,2026-12-15,2026-12-16 11:00,iFood,10,741.61
+Tatuquara,2026-12-15,2026-12-16 11:00,99Food,6,601.39
+Mineiros,2026-12-15,2026-12-16 11:00,Loja,20,1052.71
+Mineiros,2026-12-15,2026-12-16 11:00,Cardápio digital,1,42.90
+Patrocínio,2026-12-15,2026-12-16 11:00,Loja,31,2369.04
+Patrocínio,2026-12-15,2026-12-16 11:00,Cardápio digital,22,1083.72
+Patrocínio,2026-12-15,2026-12-16 11:00,iFood,6,400.97
+Patrocínio,2026-12-15,2026-12-16 11:00,99Food,26,1655.55
+Salinas,2026-12-15,2026-12-16 11:00,Loja,42,2368.24
+Salinas,2026-12-15,2026-12-16 11:00,Cardápio digital,9,547.70
+Salinas,2026-12-15,2026-12-16 11:00,iFood,15,777.82
+Olímpia,2026-12-15,2026-12-16 11:00,Loja,24,1903.27
+Olímpia,2026-12-15,2026-12-16 11:00,Cardápio digital,12,875.63
+Olímpia,2026-12-15,2026-12-16 11:00,iFood,13,924.95
+Querência,2026-12-15,2026-12-16 11:00,Loja,19,1271.81
+Querência,2026-12-15,2026-12-16 11:00,Cardápio digital,25,2399.54
+João Monlevade,2026-12-15,2026-12-16 11:00,Loja,12,943.87
+João Monlevade,2026-12-15,2026-12-16 11:00,Cardápio digital,2,169.98
+João Monlevade,2026-12-15,2026-12-16 11:00,iFood,6,433.37
+Formosa,2026-12-15,2026-12-16 11:00,Loja,4,202.42
+Formosa,2026-12-15,2026-12-16 11:00,Cardápio digital,5,272.95
+Formosa,2026-12-15,2026-12-16 11:00,iFood,3,163.20
+Zé do Paraíso,2026-12-15,2026-12-16 11:00,Loja,61,2075.29
+Zé do Paraíso,2026-12-15,2026-12-16 11:00,Cardápio digital,1,41.45
+Zé do Paraíso,2026-12-15,2026-12-16 11:00,iFood,1,86.88
+Rio Preto,2026-12-15,2026-12-16 11:00,Loja,41,1663.47
+Rio Preto,2026-12-15,2026-12-16 11:00,Cardápio digital,9,750.86
+Rio Preto,2026-12-15,2026-12-16 11:00,iFood,59,3845.72
+Fazenda Rio Grande,2026-12-15,2026-12-16 11:00,Loja,12,431.09
+Fazenda Rio Grande,2026-12-15,2026-12-16 11:00,Cardápio digital,1,34.89
+Fazenda Rio Grande,2026-12-15,2026-12-16 11:00,iFood,28,1681.21
+Fazenda Rio Grande,2026-12-15,2026-12-16 11:00,99Food,6,546.34
+Goiânia,2026-12-15,2026-12-16 11:00,Loja,3,219.97
+Goiânia,2026-12-15,2026-12-16 11:00,Cardápio digital,9,643.90
+Goiânia,2026-12-15,2026-12-16 11:00,iFood,18,1318.05
+Goiânia,2026-12-15,2026-12-16 11:00,99Food,30,2140.11
+Jataí,2026-12-15,2026-12-16 11:00,Loja,41,1203.80
+Jataí,2026-12-15,2026-12-16 11:00,Cardápio digital,1,158.97
+Jataí,2026-12-15,2026-12-16 11:00,iFood,3,131.40
+Jataí,2026-12-15,2026-12-16 11:00,99Food,12,749.10
