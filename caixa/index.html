@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Fechamento do caixa Galo Zé</title>
+<meta name="claude:search" content="Formulário de fechamento de caixa de uma loja de frango, com uma página por unidade da rede. A atendente lança troco, dinheiro contado, sangrias, cartão, iFood, Pix e voucher, vê o total calculado e envia o fechamento do dia. Visual vermelho, laranja e creme da marca, pensado para o celular ou o computador do caixa.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+@font-face{font-family:"GZ Matiz";src:url(/img/matiz.ttf) format("truetype");font-display:swap}
+:root{--gr:#7A1915;--go:#FF922D;--gc:#FFF7EF;--gk:#252525;--page:#F3E9DF;--line:rgba(37,37,37,.14);--mut:rgba(37,37,37,.68);
+  --ok:#167a3a;--bad:#B3261E;--wait:#8a5a00;--wait-soft:#ffe9cc;--num:"GZ Matiz","Arial Black",Impact,sans-serif;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--page);color:var(--gk);font:16px/1.5 "Inter",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.wrap{max-width:620px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-right,0px)) 48px max(16px,env(safe-area-inset-left,0px));display:grid;gap:16px}
+.p{border-radius:14px;padding:clamp(18px,4vw,26px);display:grid;gap:14px;position:relative;overflow:hidden}
+.red{background:var(--gr);color:#fff}.cream{background:var(--gc)}.black{background:var(--gk);color:#fff}
+.hero{min-height:210px;align-content:end}
+.logo{display:block;width:clamp(96px,24vw,136px);height:auto;margin:0 auto 6px}
+.chick{position:absolute;right:-28px;bottom:-36px;width:clamp(150px,42vw,250px);opacity:.18;pointer-events:none}
+.hero>*:not(.chick){position:relative}
+.unit{margin:0;font-size:15px;font-weight:700;color:var(--go)}
+h1{margin:0;font-family:var(--num);font-weight:400;font-size:clamp(34px,8vw,50px);line-height:1.02;color:#fff}
+h2{margin:0;font-size:clamp(19px,4vw,23px);font-weight:800;line-height:1.15}
+h3{margin:0 0 4px;font-size:14px;font-weight:800;color:var(--gr)}
+.sub{margin:0;font-size:15px;max-width:44ch;opacity:.92}
+.banner{background:var(--wait-soft);color:var(--wait);border-radius:10px;padding:10px 14px;font-size:14px;font-weight:600;margin:0}
+.row{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+label{font-weight:600}
+.hint{display:block;font-size:13px;color:var(--mut);font-weight:400}
+.field{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:12px;align-items:center;padding-block:9px;border-top:1px dashed var(--line)}
+.group .field:first-of-type{border-top:0}
+input,textarea{font:inherit;font-size:16px;color:var(--gk);background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;min-height:44px}
+input.money{font-family:var(--num);font-size:18px;text-align:right}
+input[aria-invalid=true]{border-color:var(--bad)}
+input[type=date]{width:auto;font-weight:600}
+input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+textarea{min-height:64px;resize:vertical}
+.group{display:grid}
+.calc,.total{display:flex;justify-content:space-between;align-items:center;gap:12px;border-radius:10px;padding:12px 14px;font-weight:600}
+.calc{background:var(--go)}.calc .hint{color:rgba(37,37,37,.75)}
+.total{background:var(--gr);color:#fff;font-weight:700}
+.n{font-family:var(--num);white-space:nowrap}
+.calc .n{font-size:22px}.total .n{font-size:clamp(24px,6vw,32px);color:var(--go)}
+button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:13px 24px;min-height:44px;cursor:pointer;background:var(--gr);color:#fff}
+button[disabled]{opacity:.5;cursor:default}
+button.ghost{background:transparent;color:var(--gr);border:1.5px solid var(--gr)}
+.msg{font-size:14px;margin:0;font-weight:600}
+.msg.err{color:var(--bad)}.msg.ok{color:var(--ok)}
+.warn{font-size:13px;color:var(--bad);margin:4px 0 0;font-weight:600}
+.done dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;margin:0}
+.done dt{color:rgba(255,255,255,.75)}.done dd{margin:0;text-align:right;font-family:var(--num)}
+.done .big{font-size:clamp(28px,7vw,38px);color:var(--go);font-family:var(--num)}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.list a{display:flex;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:10px;background:#fff;color:var(--gk);text-decoration:none;font-weight:700;min-height:44px}
+.list a span{color:var(--mut);font-weight:500;font-size:14px}
+@media (max-width:420px){.field{grid-template-columns:minmax(0,1fr) 130px}input.money{font-size:16px}}
+@media (prefers-reduced-motion:no-preference){.chick{animation:fl 7s ease-in-out infinite alternate}@keyframes fl{from{transform:translateY(6px) rotate(-1deg)}to{transform:translateY(-6px) rotate(2deg)}}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="p red hero">
+    <img class="chick" src="/img/frango-laranja.png" alt="">
+    <img class="logo" src="/img/logo-laranja.png" alt="Galo Zé">
+    <p class="unit" id="unit-name">Galo Zé</p>
+    <h1>Fechamento do caixa</h1>
+    <p class="sub" id="hero-sub">Lance os valores do fechamento do dia e toque em Enviar.</p>
+  </header>
+
+  <p class="banner" id="preview-banner" hidden>Prévia para aprovação: o envio ainda não guarda nada.</p>
+
+
+  <!-- Formulário -->
+  <section class="p cream" id="form-box" hidden aria-labelledby="t-form">
+    <div class="row">
+      <h2 id="t-form">Dia do movimento</h2>
+      <input type="date" id="dia" aria-label="Dia do movimento">
+    </div>
+
+    <form id="form" style="display:grid;gap:18px" novalidate>
+      <div class="group">
+        <h3>Quem está fechando</h3>
+        <div class="field" style="grid-template-columns:minmax(0,1fr)"><label for="responsavel">Seu nome<span class="hint">Quem contou a gaveta e lançou os valores</span></label><input id="responsavel" autocomplete="name" maxlength="60"></div>
+      </div>
+
+      <div class="group">
+        <h3>Dinheiro</h3>
+        <div class="field"><label for="troco_inicial">Troco inicial<span class="hint">Valor que a gaveta abriu</span></label><input class="money" id="troco_inicial" inputmode="decimal" placeholder="0,00"></div>
+        <div class="field"><label for="dinheiro_contado">Dinheiro contado na gaveta<span class="hint">Contagem no fechamento</span></label><input class="money" id="dinheiro_contado" inputmode="decimal" placeholder="0,00"></div>
+        <div class="field"><label for="sangria">Sangrias<span class="hint">Retiradas feitas durante o dia</span></label><input class="money" id="sangria" inputmode="decimal" placeholder="0,00"></div>
+        <div class="calc"><span>Vendas em dinheiro<span class="hint">contado − troco inicial + sangrias</span></span><span class="n" id="dinheiro_calc">R$ 0,00</span></div>
+        <div class="field" style="margin-top:6px"><label for="dinheiro_caixa">Dinheiro que fica no caixa<span class="hint">Troco para o próximo turno (não entra nas vendas)</span></label><input class="money" id="dinheiro_caixa" inputmode="decimal" placeholder="0,00"></div>
+      </div>
+
+      <div class="group">
+        <h3>Outras formas de pagamento</h3>
+        <div class="field"><label for="cartao">Cartão<span class="hint">Débito e crédito das maquininhas</span></label><input class="money" id="cartao" inputmode="decimal" placeholder="0,00"></div>
+        <div class="field"><label for="ifood_online">Pagamento on-line iFood<span class="hint">Inclui os cupons do iFood. Pedido iFood pago na entrega vai em cartão ou dinheiro</span></label><input class="money" id="ifood_online" inputmode="decimal" placeholder="0,00"></div>
+        <div class="field"><label for="pix_manual">Pix manual<span class="hint">Pix na chave da loja</span></label><input class="money" id="pix_manual" inputmode="decimal" placeholder="0,00"></div>
+        <div class="field"><label for="pix_online">Pix on-line<span class="hint">Só o Pix gerado pelo sistema, sem o Pix manual</span></label><input class="money" id="pix_online" inputmode="decimal" placeholder="0,00"></div>
+        <div class="field"><label for="voucher">Voucher<span class="hint">Vale-refeição: VR, Alelo, Ticket, Sodexo</span></label><input class="money" id="voucher" inputmode="decimal" placeholder="0,00"></div>
+      </div>
+
+      <div class="total"><span>Total de vendas informado</span><span class="n" id="total">R$ 0,00</span></div>
+
+      <div style="display:grid;gap:6px">
+        <label for="obs">Observações<span class="hint">Ex.: estorno, cliente que ficou devendo, troco errado</span></label>
+        <textarea id="obs" maxlength="1000"></textarea>
+      </div>
+
+      <div class="row">
+        <button type="submit" id="enviar">Enviar fechamento</button>
+        <p class="msg" id="msg" role="status" aria-live="polite"></p>
+      </div>
+    </form>
+  </section>
+
+  <!-- Confirmação -->
+  <section class="p black done" id="done" hidden aria-labelledby="t-done">
+    <h2 id="t-done">Fechamento enviado</h2>
+    <p class="sub" id="done-sub"></p>
+    <div class="big" id="done-total"></div>
+    <dl id="done-list"></dl>
+    <div class="row"><button type="button" class="ghost" id="novo" style="background:#fff">Lançar outro dia</button></div>
+  </section>
+</div>
+<script src="/caixa/unidades.js"></script>
+<script src="/caixa/app.js"></script>
+</body>
+</html>

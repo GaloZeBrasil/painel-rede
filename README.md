@@ -12,3 +12,8 @@ Site estático do painel da franqueadora (visão geral + modo TV).
 - `tv.js`, `tv2.js`, `tv.css` — modo TV.
 
 A meta do mês fica em `tv2.js` (`GZ_META_CRESC`, em %).
+
+## Fechamento do caixa (`caixa/`)
+
+- `caixa/` — formulário de fechamento do caixa das atendentes, sem login. Abre em `/caixa/`; por enquanto só Rio Preto.
+- `caixa/unidades.js` — lista de unidades e o endereço do Apps Script que recebe os envios e grava na planilha "Fechamentos do caixa Galo Zé" (uma aba por unidade).
