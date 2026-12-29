@@ -13,7 +13,7 @@ export const limparCodigo = t => String(t || '').toUpperCase().replace(/[^0-9A-Z
 
 const p = (id, nome, curto, icone, exemplo = true, condicao = 'Em um novo pedido na loja.') => ({ id, nome, curto, icone, condicao, exemplo });
 export const EXEMPLO = {
-  loja: 'Rio Preto', ativo: false, conferido: false, autorizacao: '', periodo: 60, validade: 7, minimo: 50,
+  loja: 'Rio Preto', ativo: false, conferido: false, autorizacao: '', periodo: 1, validade: 7, minimo: 50,
   premios: [p('desc20', '20% de desconto', 'Desconto', 'desc20', false), p('batata', 'Batata P', 'Batata P', 'batata', false),
     p('entrega', 'Entrega grátis', 'Entrega grátis', 'entrega', false, 'Em um novo pedido no delivery próprio da loja.'), p('desc10', '10% de desconto', 'Desconto', 'desc10', false),
     p('refri', 'Refrigerante lata', 'Refri lata', 'refri'), p('polenta', 'Polenta P', 'Polenta P', 'polenta'), p('mandioca', 'Mandioca P', 'Mandioca P', 'mandioca'), p('molho', 'Molho extra', 'Molho extra', 'molho')],
@@ -25,8 +25,8 @@ const texto = (v, max) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, m
 const inteiro = (v, min, max) => { const n = Math.round(Number(v)); return n >= min && n <= max ? n : null; };
 // Prêmio do horário: a tabela é fixa e sai desta conta. O dia da loja começa às 5h; a cada período vale o prêmio
 // seguinte da lista e, a cada dia, a ordem avança um. Quem gira no mesmo horário ganha o mesmo prêmio.
-// Períodos aceitos, em minutos. Menos de 1 hora deixa o prêmio depender do instante do toque: só incluir se um advogado liberar.
-export const PERIODOS = [60, 120, 180, 240];
+// Períodos aceitos, em minutos. Quanto mais curto, mais o prêmio depende do instante do toque: a conferência do advogado precisa cobrir o período escolhido.
+export const PERIODOS = [1, 5, 15, 30, 60, 120, 180, 240];
 export const vezDe = (ms, periodo) => Math.floor((ms - 8 * HORA) % 864e5 / 6e4 / periodo);
 export const premioDe = (premios, dia, vez) => premios[(Date.parse(dia) / 864e5 + vez) % premios.length];
 export const tabela = (premios, dia, periodo) => Array.from({ length: 1440 / periodo }, (_, vez) => {

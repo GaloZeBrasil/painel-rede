@@ -30,7 +30,7 @@ const gaveta = {
 };
 const resumo = async t => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))].map(b => b.toString(16).padStart(2, '0')).join('');
 export function teste(db, fixa = null) {
-  let adianta = 0, horas = 0, aparelho = gaveta.ler('aparelho');
+  let adianta = 0, minutos = 0, aparelho = gaveta.ler('aparelho');
   const novo = () => { aparelho = crypto.randomUUID(); gaveta.por('aparelho', aparelho); };
   if (!aparelho) novo();
   const dados = s => s.exists ? structuredClone(s.data()) : null, lista = s => s.docs.map(d => structuredClone(d.data()));
@@ -53,15 +53,15 @@ export function teste(db, fixa = null) {
     desde: dia => Object.values(cupons()).filter(c => c.dia >= dia)
   };
   if (fixa) Object.assign(s, { config: () => structuredClone(fixa), gravarCadastro: (k, c) => gaveta.por('cadastros', { ...gaveta.ler('cadastros'), [k]: { em: c.em } }), gravarCupom: ({ nome, ...c }) => gaveta.por('cupons', { ...cupons(), [c.codigo]: c }) });
-  const r = regras(s, () => Date.now() + adianta * 864e5 + horas * 36e5), seguro = f => async (...a) => {
+  const r = regras(s, () => Date.now() + adianta * 864e5 + minutos * 6e4), seguro = f => async (...a) => {
     try { return await f(...a); } catch (e) { if (e.claro) throw e; console.error(e); throw claro('Não foi possível salvar agora. Tente de novo.'); }
   };
   const api = { modo: 'teste', juntos: !!db, cliente: () => r.cliente(aparelho), girar: () => r.girar(aparelho), registrar: (c, d) => r.registrar(aparelho, c, d), ver: r.ver, cadastros: () => s.cadastros(),
     quem: async () => ({ papel: 'gerente' }), consultar: r.consultar, baixar: r.baixar, desfazer: r.desfazer, numeros: r.numeros, config: r.config, salvar: r.salvar };
   for (const k in api) if (typeof api[k] === 'function') api[k] = seguro(api[k]);
-  return { ...api, outroCliente: novo, maisUmaHora() { horas++; }, amanha(n) { adianta = n; }, get adiantado() { return adianta; } };
+  return { ...api, outroCliente: novo, avancar(n) { minutos += n; }, amanha(n) { adianta = n; }, get adiantado() { return adianta; } };
 }
 export function demonstracao(est) {
   const a = teste(null, { ...est, ativo: true, avaliar: { ligado: !!est.avaliar, link: est.avaliar } });
-  return { modo: 'demo', cliente: a.cliente, girar: a.girar, registrar: a.registrar, ver: a.ver, outroCliente: a.outroCliente, maisUmaHora: a.maisUmaHora, amanha: a.amanha };
+  return { modo: 'demo', cliente: a.cliente, girar: a.girar, registrar: a.registrar, ver: a.ver, outroCliente: a.outroCliente, avancar: a.avancar, amanha: a.amanha };
 }
