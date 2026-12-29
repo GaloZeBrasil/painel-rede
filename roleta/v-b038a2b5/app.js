@@ -6,10 +6,11 @@ const $ = s => document.querySelector(s), tela = $('#tela'), barra = $('#barra')
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const calmo = matchMedia('(prefers-reduced-motion:reduce)').matches;
 // A fonte Matiz não tem letras com acento: a letra vai sem ele e o acento é desenhado por cima.
-const mz = t => `<span aria-hidden="true">${[...String(t)].map(l => {
+// Cada palavra fica inteira na linha: se não couber, cabe() diminui a letra em vez de partir a palavra.
+const mz = t => `<span aria-hidden="true">${String(t).split(/\s+/).map(p => `<span class="pal">${[...p].map(l => {
   const d = l.normalize('NFD'), a = { '\u0301': 1, '\u0303': 2, '\u0302': 3, '\u0300': 4 }[d[1]];
   return a ? `<span class="ac a${a}">${esc(d[0])}</span>` : esc(l);
-}).join('')}</span><span style="position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap">${esc(t)}</span>`;
+}).join('')}</span>`).join(' ')}</span><span style="position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap">${esc(t)}</span>`;
 const apartir = n => n > 0 ? ` a partir de ${N.reais(n).replace(' ', '\u00a0')}` : '';
 const tempo = n => n === 1 ? '1 minuto' : n < 60 ? `${n} minutos` : n === 60 ? '1 hora' : `${n / 60} horas`;
 const separado = c => c.slice(0, 3) + ' ' + c.slice(3);
@@ -18,7 +19,15 @@ const PREVIA = 'https://claude.ai/artifact/Hpthupo73R8THvuaBrXqYc';
 const minha = c => (window.claude?.use ? PREVIA : location.href.split(/[?#]/)[0]) + '#v-' + c;
 function qr(t) { const q = qrcode(0, 'M'); q.addData(t); q.make(); return `<div class="qr">${q.createSvgTag({ cellSize: 4, margin: 0, scalable: true })}</div>`; }
 const hora = ms => new Date(ms).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
-const pinta = (fundo, html) => { document.body.dataset.fundo = fundo; tela.innerHTML = html; scrollTo(0, 0); };
+function cabe() {
+  for (const e of tela.querySelectorAll('.ganhou .mz,.cupom .mz')) {
+    e.style.fontSize = '';
+    const larga = Math.max(...[...e.querySelectorAll('.pal')].map(p => p.getBoundingClientRect().width)), vao = e.clientWidth;
+    if (vao && larga > vao) e.style.fontSize = Math.floor(parseFloat(getComputedStyle(e).fontSize) * vao / larga * 9.8) / 10 + 'px';
+  }
+}
+document.fonts?.ready.then(cabe); document.fonts?.addEventListener?.('loadingdone', cabe); addEventListener('resize', cabe);
+const pinta = (fundo, html) => { document.body.dataset.fundo = fundo; tela.innerHTML = html; cabe(); scrollTo(0, 0); };
 let api, est, papel = null, noSite = null, demo = null, convidado = false, foiAvaliar = false;
 
 async function tentar(botao, onde, f) {
@@ -71,7 +80,7 @@ async function rodar(id) {
 }
 function ganhou(c, festejar) {
   pinta('laranja', `<div class="ganhou"><div class="bola">${desenho(c.premio.icone)}</div>
-    <div><h1>Você ganhou</h1><span class="mz">${mz(c.premio.nome)}</span></div>
+    <div class="nome"><h1>Você ganhou</h1><span class="mz">${mz(c.premio.nome)}</span></div>
     <p>Vale no seu próximo pedido${apartir(c.minimo)}.</p>
     <div class="acao"><button class="bt pt" id="reg">Registrar meu prêmio</button><p class="erro" id="er" role="alert"></p></div></div>`);
   if (festejar && !calmo) confete();
