@@ -52,7 +52,8 @@ export function limparCadastro(d) {
   let whatsapp = String(d.whatsapp ?? '').replace(/\D/g, '');
   if (whatsapp.length === 13 && whatsapp.startsWith('55')) whatsapp = whatsapp.slice(2);
   if (!/^[1-9][1-9]9\d{8}$/.test(whatsapp)) falha('Confira o WhatsApp, com DDD e 9 na frente.');
-  return { nome, cpf, whatsapp, ofertas: d.ofertas === true };
+  if (typeof d.ofertas !== 'boolean') falha('Responda Sim ou Não para as ofertas no WhatsApp.');
+  return { nome, cpf, whatsapp, ofertas: d.ofertas };
 }
 export function limparConfig(d) {
   const premios = (Array.isArray(d?.premios) ? d.premios : []).slice(0, 12).map((x, i) => {
