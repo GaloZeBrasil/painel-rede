@@ -11,6 +11,7 @@ const mz = t => `<span aria-hidden="true">${[...String(t)].map(l => {
   return a ? `<span class="ac a${a}">${esc(d[0])}</span>` : esc(l);
 }).join('')}</span><span style="position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap">${esc(t)}</span>`;
 const apartir = n => n > 0 ? ` a partir de ${N.reais(n).replace(' ', '\u00a0')}` : '';
+const tempo = n => n === 60 ? '1 hora' : `${n / 60} horas`;
 const separado = c => c.slice(0, 3) + ' ' + c.slice(3);
 // Dentro do Claude a página roda numa moldura; o endereço que abre no celular é o da própria página de teste.
 const PREVIA = 'https://claude.ai/artifact/Hpthupo73R8THvuaBrXqYc';
@@ -38,7 +39,7 @@ async function cliente() {
   pinta('', `<div class="jogo"><header><img src="img/logo-laranja.png" alt="Galo Zé"><h1 class="mz">${mz('Gira, Zé!')}</h1>
     <p>Todo mundo ganha um prêmio para o próximo pedido${apartir(est.minimo)}. É um por CPF.</p></header>
     <div class="palco">${roleta(est.premios)}</div>
-    <div class="acao"><button class="bt" id="girar">Girar a roleta</button><p class="erro" id="er" role="alert" hidden></p><button class="lk" id="ver-regras">Ver as regras e os prêmios</button>${api.modo === 'teste' && est.premios.some(p => p.exemplo) ? '<span class="ex" style="margin:0">Prêmios de exemplo</span>' : ''}</div></div>`);
+    <div class="acao"><button class="bt" id="girar">Girar a roleta</button><p class="erro" id="er" role="alert" hidden></p><button class="bt fino" id="ver-regras">Ver as regras e a tabela de prêmios</button>${api.modo === 'teste' && est.premios.some(p => p.exemplo) ? '<span class="ex" style="margin:0">Prêmios de exemplo</span>' : ''}</div></div>`);
   $('#ver-regras').onclick = regras;
   $('#girar').onclick = ev => { $('#er').hidden = false; return tentar(ev.currentTarget, $('#er'), async () => {
     const { cupom, repetido } = await api.girar();
@@ -116,17 +117,21 @@ function guardado(c, novo, deFora) {
     ${vivo ? `${c.minimo > 0 ? `<p class="min">Em pedido${apartir(c.minimo)}</p>` : ''}<p class="peq">${demo ? 'Cupom de demonstração: ainda não vale na loja.' : `Mostre ou informe este código ao fazer o pedido. ${esc(c.premio.condicao)}`}</p>` : ''}</div></article>
     ${est?.avaliar && !deFora && !foiAvaliar && c.situacao !== 'vencido' ? `<section class="convite">${ESTRELAS}<h2>Como foi a sua visita?</h2><p>${CONVITE()}</p><a class="bt pt" id="goo" target="_blank" rel="noopener" href="${esc(est.avaliar)}">Avaliar no Google</a></section>` : ''}
     ${vivo ? `<a class="bt fino" id="zapg" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(recado)}">Guardar o cupom no meu WhatsApp</a>` : ''}
-    <button class="lk" id="ver-regras">Ver as regras</button>${api.modo !== 'site' && !deFora ? '<button class="lk" id="outro" style="justify-self:center">Girar como outro cliente</button>' : ''}</div>`);
+    <button class="lk" id="ver-regras">Ver as regras</button>${api.modo !== 'site' && !deFora ? '<button class="lk" id="outro" style="justify-self:center">Girar como outro cliente</button><button class="lk" id="depois" style="justify-self:center">Girar uma hora depois</button>' : ''}</div>`);
   $('#ver-regras').onclick = regras;
-  if ($('#outro')) $('#outro').onclick = () => { convidado = foiAvaliar = false; api.outroCliente(); api.amanha(0); if (location.hash) location.hash = ''; else ir(); };
+  const deNovo = f => () => { f(); convidado = foiAvaliar = false; api.outroCliente(); api.amanha(0); if (location.hash) location.hash = ''; else ir(); };
+  if ($('#outro')) { $('#outro').onclick = deNovo(() => {}); $('#depois').onclick = deNovo(() => api.maisUmaHora()); }
 }
 async function regras() {
-  if (!est) est = await api.cliente();
+  est = await api.cliente().catch(e => { if (est) return est; throw e; });
   const v = est.validade;
   janela.innerHTML = `<div class="jan"><h2 id="reg-t" tabindex="-1" autofocus style="outline:0;box-shadow:none">Regras da roleta</h2>
-    <ul>${demo ? '<li><b>Esta é uma demonstração. Os prêmios ainda não valem e nenhum dado é enviado ou guardado.</b></li>' : ''}<li>Todo mundo que gira ganha. Os prêmios saem em rodízio, um por giro, nesta ordem: ${esc(est.premios.map(p => p.nome).join(', '))}. Depois do último, volta ao primeiro.</li><li>É um prêmio por CPF. Para registrar, é preciso ter 18 anos ou mais.</li><li>O prêmio pode ser usado a partir do dia seguinte ao giro, em até ${v} ${v > 1 ? 'dias' : 'dia'}, na Galo Zé ${esc(est.loja)}. Não vale em aplicativos de entrega.</li>${est.minimo > 0 ? `<li>O prêmio só vale em um novo pedido${apartir(est.minimo)}.</li>` : ''}<li>Só um prêmio por pedido.</li>${[...new Set(est.premios.map(p => p.condicao).filter(Boolean))].map(k => `<li>${esc(est.premios.filter(p => p.condicao === k).map(p => p.nome).join(', '))}: ${esc(k[0].toLowerCase() + k.slice(1))}</li>`).join('')}<li>O prêmio não é trocado por dinheiro.</li>${est.autorizacao ? `<li>Autorização do Ministério da Fazenda: ${esc(est.autorizacao)}.</li>` : ''}</ul>
+    <ul>${demo ? '<li><b>Esta é uma demonstração. Os prêmios ainda não valem e nenhum dado é enviado ou guardado.</b></li>' : ''}<li>Todo mundo que gira ganha. O prêmio depende do horário e é igual para todos que giram no mesmo horário. A tabela abaixo mostra cada um.</li><li>É um prêmio por CPF. Para registrar, é preciso ter 18 anos ou mais.</li><li>O prêmio pode ser usado a partir do dia seguinte ao giro, em até ${v} ${v > 1 ? 'dias' : 'dia'}, na Galo Zé ${esc(est.loja)}. Não vale em aplicativos de entrega.</li>${est.minimo > 0 ? `<li>O prêmio só vale em um novo pedido${apartir(est.minimo)}.</li>` : ''}<li>Só um prêmio por pedido.</li>${[...new Set(est.premios.map(p => p.condicao).filter(Boolean))].map(k => `<li>${esc(est.premios.filter(p => p.condicao === k).map(p => p.nome).join(', '))}: ${esc(k[0].toLowerCase() + k.slice(1))}</li>`).join('')}<li>O prêmio não é trocado por dinheiro.</li>${est.autorizacao ? `<li>Autorização do Ministério da Fazenda: ${esc(est.autorizacao)}.</li>` : ''}</ul>
+    <div><h3>Tabela de prêmios</h3><label class="campo">Dia<select id="tab-dia">${Array.from({ length: 7 }, (_, i) => N.soma(est.hoje, i)).map((d, i) => `<option value="${d}">${i ? '' : 'Hoje, '}${N.br(d)}</option>`).join('')}</select></label><ol class="horas" id="horas"></ol><p class="nota">Cada prêmio vale por ${tempo(est.periodo)} a partir do horário mostrado. A cada dia a ordem avança um prêmio. O dia da tabela começa às 5h.</p></div>
     <div><h3>Seus dados</h3><p>A Galo Zé ${esc(est.loja)} guarda nome completo, CPF e WhatsApp numa planilha privada, para registrar o prêmio, garantir um por CPF e falar com você sobre ele. Só manda ofertas para quem marcou que aceita. Um número aleatório fica neste celular para reconhecer o seu cupom.</p><p style="margin-top:8px">Você pode pedir no balcão, quando quiser, para ver, corrigir ou apagar seus dados, ou para parar de receber ofertas.</p></div>
     <button class="bt pt" id="fecha">Fechar</button></div>`;
+  const horas = () => { const d = $('#tab-dia').value; $('#horas').innerHTML = N.tabela(est.premios, d, est.periodo).map(({ vez, inicio, premio }) => `<li ${d === est.hoje && vez === est.vez ? 'aria-current="time"' : ''}><b>${inicio}</b><span>${esc(premio.nome)}</span></li>`).join(''); };
+  $('#tab-dia').onchange = horas; horas();
   janela.showModal(); janela.scrollTop = 0; $('#fecha').onclick = () => janela.close();
 }
 janela.addEventListener('click', e => { if (e.target === janela) janela.close(); });
@@ -175,21 +180,21 @@ async function numeros() {
 
 /* ---------- prêmios ---------- */
 async function premios() {
-  const c = structuredClone(await api.config()), vez = await api.proximo(); let mudou = false;
+  const c = structuredClone(await api.config()); let mudou = false;
   const ico = { batata: 'Batata', polenta: 'Polenta', mandioca: 'Mandioca', churros: 'Churros', refri: 'Lata', molho: 'Molho', frango: 'Frango', desc10: 'Selo 10%', desc20: 'Selo 20%', desconto: 'Desconto', entrega: 'Entrega', presente: 'Presente' };
   const suja = () => { mudou = true; $('#av').textContent = 'Mudanças ainda não salvas'; $('#sal').hidden = $('#salvar').hidden = false; };
   function desenha() {
-    const y = scrollY;
+    const y = scrollY, ms = Date.now() + (api.adiantado || 0) * 864e5, vez = N.premioDe(c.premios, N.diaDe(ms), N.vezDe(ms, Number(c.periodo) || 60)).id;
     pinta('claro', `<form class="painel" id="cfg" novalidate><h1>Prêmios da roleta</h1>
-      <section class="bloco"><p class="nota">Os prêmios saem em rodízio, na ordem desta lista: cada giro leva o próximo e, depois do último, volta ao primeiro.</p>${c.premios.map((p, i) => `<div class="premio" data-i="${i}"><div class="topo">${desenho(p.icone)}<b>${i + 1}. ${esc(p.nome || 'Novo prêmio')}</b>${p.id === vez ? '<span class="vez">Próximo a sair</span>' : ''}${p.exemplo ? '<span class="ex">Exemplo</span>' : ''}</div>
+      <section class="bloco"><p class="nota">A cada período vale o prêmio seguinte desta lista, igual para todos que giram naquele horário. A cada dia a ordem avança um. A tabela aparece nas regras, e mudar a lista muda a tabela.</p>${c.premios.map((p, i) => `<div class="premio" data-i="${i}"><div class="topo">${desenho(p.icone)}<b>${i + 1}. ${esc(p.nome || 'Novo prêmio')}</b>${p.id === vez ? '<span class="vez">Neste horário</span>' : ''}${p.exemplo ? '<span class="ex">Exemplo</span>' : ''}</div>
         <div class="dois"><label class="campo">Prêmio<input type="text" id="n${i}" data-k="nome" maxlength="40" value="${esc(p.nome)}"></label><label class="campo">Nome curto na roleta<input type="text" id="c${i}" data-k="curto" maxlength="14" value="${esc(p.curto)}"></label></div>
         <div class="dois"><label class="campo">Condição<input type="text" id="d${i}" data-k="condicao" maxlength="120" value="${esc(p.condicao)}"></label><label class="campo">Desenho<select id="i${i}" data-k="icone">${N.ICONES.map(k => `<option value="${k}" ${k === p.icone ? 'selected' : ''}>${ico[k]}</option>`).join('')}</select></label></div>
         ${c.premios.length > 1 ? `<button type="button" class="lk" data-tira="${i}" style="justify-self:start">Tirar este prêmio</button>` : ''}</div>`).join('')}
         ${c.premios.length < 12 ? '<button type="button" class="bt fino" id="mais">Incluir prêmio</button>' : ''}</section>
-      <section class="bloco"><h2>Validade e valor</h2><div class="dois"><label class="campo">Prazo para usar o prêmio, em dias<input type="number" id="val" min="1" max="180" value="${Number(c.validade)}"></label><label class="campo">Pedido mínimo, em reais<input type="text" id="min" inputmode="decimal" maxlength="7" value="${esc(String(c.minimo || 0).replace('.', ','))}"></label></div></section>
+      <section class="bloco"><h2>Troca, validade e valor</h2><label class="campo">O prêmio muda a cada<select id="per">${N.PERIODOS.map(n => `<option value="${n}" ${n === Number(c.periodo || 60) ? 'selected' : ''}>${tempo(n)}</option>`).join('')}</select></label><div class="dois"><label class="campo">Prazo para usar o prêmio, em dias<input type="number" id="val" min="1" max="180" value="${Number(c.validade)}"></label><label class="campo">Pedido mínimo, em reais<input type="text" id="min" inputmode="decimal" maxlength="7" value="${esc(String(c.minimo || 0).replace('.', ','))}"></label></div></section>
       <section class="bloco"><h2>Convite para avaliar no Google</h2><p class="nota">Aparece antes da roleta, com opção de pular, e não muda nada no prêmio. O Google proíbe dar brinde em troca de avaliação.</p>
         <label class="chave"><input type="checkbox" id="avl" ${c.avaliar.ligado ? 'checked' : ''}>Mostrar o convite</label><label class="campo">Link de avaliação da loja<input type="url" id="avk" value="${esc(c.avaliar.link)}"></label></section>
-      ${api.modo === 'site' ? `<section class="bloco"><h2>Roleta para os clientes</h2><p class="nota">O cliente não sabe qual prêmio vai sair, e isso precisa de autorização do Ministério da Fazenda. O número aparece nas regras.</p><label class="campo">Número da autorização<input type="text" id="aut" maxlength="40" value="${esc(c.autorizacao)}"></label><label class="chave"><input type="checkbox" id="atv" ${c.ativo ? 'checked' : ''}>Roleta valendo</label></section>` : ''}
+      ${api.modo === 'site' ? `<section class="bloco"><h2>Roleta para os clientes</h2><p class="nota">Antes de ligar, peça a um advogado para conferir se a tabela por horário dispensa a autorização do Ministério da Fazenda.</p><label class="chave"><input type="checkbox" id="cnf" ${c.conferido ? 'checked' : ''}>Um advogado conferiu as regras</label><label class="campo">Número da autorização, se houver<input type="text" id="aut" maxlength="40" value="${esc(c.autorizacao)}"></label><label class="chave"><input type="checkbox" id="atv" ${c.ativo ? 'checked' : ''}>Roleta valendo</label></section>` : ''}
       <div class="salvo" id="sal" ${mudou ? '' : 'hidden'}><p id="av" role="status">${mudou ? 'Mudanças ainda não salvas' : ''}</p><button class="bt" id="salvar">Salvar</button></div></form>`);
     scrollTo(0, y);
     const f = $('#cfg');
@@ -199,8 +204,8 @@ async function premios() {
         const p = c.premios[i]; p[e.dataset.k] = e.value; p.exemplo = false; e.closest('.premio').querySelector('.ex')?.remove();
         if (e.dataset.k === 'nome') { e.closest('.premio').querySelector('.topo b').textContent = `${Number(i) + 1}. ${e.value || 'Novo prêmio'}`; }
         if (e.dataset.k === 'icone') e.closest('.premio').querySelector('.topo svg').outerHTML = desenho(e.value);
-      } else if (e.id === 'val') c.validade = e.value; else if (e.id === 'min') c.minimo = e.value;
-      else if (e.id === 'avl') c.avaliar.ligado = e.checked; else if (e.id === 'avk') c.avaliar.link = e.value; else if (e.id === 'atv') c.ativo = e.checked; else if (e.id === 'aut') c.autorizacao = e.value;
+      } else if (e.id === 'per') c.periodo = Number(e.value); else if (e.id === 'val') c.validade = e.value; else if (e.id === 'min') c.minimo = e.value;
+      else if (e.id === 'avl') c.avaliar.ligado = e.checked; else if (e.id === 'avk') c.avaliar.link = e.value; else if (e.id === 'cnf') c.conferido = e.checked; else if (e.id === 'atv') c.ativo = e.checked; else if (e.id === 'aut') c.autorizacao = e.value;
       suja();
     };
     f.onclick = ev => {

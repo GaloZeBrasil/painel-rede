@@ -1,6 +1,6 @@
 // Regras da roleta. O mesmo arquivo roda na página de teste e no servidor do site.
-// Todo cliente ganha, e os prêmios saem em rodízio: um por giro, na ordem da lista.
-// O cliente não sabe qual será a vez dele, então tratamos como prêmio por sorte, que depende de autorização federal: no site próprio, a roleta só liga com o número dela.
+// Todo cliente ganha o prêmio do horário, igual para todos que giram naquele horário, por uma tabela fixa que fica nas regras.
+// No site próprio, a roleta só liga depois que o gerente marca que um advogado conferiu as regras, ou com o número da autorização federal.
 export const ICONES = ['batata', 'polenta', 'mandioca', 'churros', 'refri', 'molho', 'frango', 'desc10', 'desc20', 'desconto', 'entrega', 'presente'];
 const HORA = 36e5, LETRAS = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
 
@@ -13,7 +13,7 @@ export const limparCodigo = t => String(t || '').toUpperCase().replace(/[^0-9A-Z
 
 const p = (id, nome, curto, icone, exemplo = true, condicao = 'Em um novo pedido na loja.') => ({ id, nome, curto, icone, condicao, exemplo });
 export const EXEMPLO = {
-  loja: 'Rio Preto', ativo: false, autorizacao: '', validade: 7, minimo: 50,
+  loja: 'Rio Preto', ativo: false, conferido: false, autorizacao: '', periodo: 60, validade: 7, minimo: 50,
   premios: [p('desc20', '20% de desconto', 'Desconto', 'desc20', false), p('batata', 'Batata P', 'Batata P', 'batata', false),
     p('entrega', 'Entrega grátis', 'Entrega grátis', 'entrega', false, 'Em um novo pedido no delivery próprio da loja.'), p('desc10', '10% de desconto', 'Desconto', 'desc10', false),
     p('refri', 'Refrigerante lata', 'Refri lata', 'refri'), p('polenta', 'Polenta P', 'Polenta P', 'polenta'), p('mandioca', 'Mandioca P', 'Mandioca P', 'mandioca'), p('molho', 'Molho extra', 'Molho extra', 'molho')],
@@ -23,13 +23,16 @@ export const EXEMPLO = {
 const falha = (t, status = 400) => { throw Object.assign(new Error(t), { claro: true, status }); };
 const texto = (v, max) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
 const inteiro = (v, min, max) => { const n = Math.round(Number(v)); return n >= min && n <= max ? n : null; };
-// Rodízio: cada giro leva o prêmio seguinte ao último que saiu; no fim da lista, volta ao primeiro.
-// Se o último prêmio foi apagado da lista, segue com quem ficou no lugar dele.
-export function daVez(premios, ultimo) {
-  if (!ultimo) return 0;
-  const i = premios.findIndex(x => x.id === ultimo.id);
-  return (i < 0 ? ultimo.i : i + 1) % premios.length;
-}
+// Prêmio do horário: a tabela é fixa e sai desta conta. O dia da loja começa às 5h; a cada período vale o prêmio
+// seguinte da lista e, a cada dia, a ordem avança um. Quem gira no mesmo horário ganha o mesmo prêmio.
+// Períodos aceitos, em minutos. Menos de 1 hora deixa o prêmio depender do instante do toque: só incluir se um advogado liberar.
+export const PERIODOS = [60, 120, 180, 240];
+export const vezDe = (ms, periodo) => Math.floor((ms - 8 * HORA) % 864e5 / 6e4 / periodo);
+export const premioDe = (premios, dia, vez) => premios[(Date.parse(dia) / 864e5 + vez) % premios.length];
+export const tabela = (premios, dia, periodo) => Array.from({ length: 1440 / periodo }, (_, vez) => {
+  const m = (300 + vez * periodo) % 1440;
+  return { vez, inicio: Math.floor(m / 60) + 'h' + (m % 60 ? String(m % 60).padStart(2, '0') : ''), premio: premioDe(premios, dia, vez) };
+});
 function novoCodigo() {
   let c = '';
   while (c.length < 6) for (const b of crypto.getRandomValues(new Uint8Array(12))) if (b < 248 && c.length < 6) c += LETRAS[b % 31];
@@ -62,13 +65,13 @@ export function limparConfig(d) {
   const validade = inteiro(d.validade, 1, 180) ?? falha('A validade vai de 1 a 180 dias.');
   const minimo = Math.round(Number(String(d.minimo ?? 0).replace(',', '.')) * 100) / 100;
   if (!(minimo >= 0 && minimo <= 1000)) falha('O pedido mínimo vai de 0 a 1.000 reais.');
+  const periodo = PERIODOS.includes(Number(d.periodo ?? 60)) ? Number(d.periodo ?? 60) : falha('Escolha de quanto em quanto tempo o prêmio muda.');
   const link = texto(d.avaliar?.link, 300);
   if (link && !/^https:\/\/((www|search|maps)\.)?google\.com(\.br)?\/|^https:\/\/(g\.page|maps\.app\.goo\.gl)\//.test(link)) falha('O link de avaliação precisa ser do Google e começar com https://.');
-  return { loja: texto(d.loja, 40) || 'Rio Preto', ativo: !!d.ativo, autorizacao: texto(d.autorizacao, 40), validade, minimo, premios, avaliar: { ligado: !!d.avaliar?.ligado && !!link, link } };
+  return { loja: texto(d.loja, 40) || 'Rio Preto', ativo: !!d.ativo, conferido: d.conferido === true, autorizacao: texto(d.autorizacao, 40), periodo, validade, minimo, premios, avaliar: { ligado: !!d.avaliar?.ligado && !!link, link } };
 }
 
 // s é onde os dados ficam: config(), gravarConfig(c), cupom(codigo), gravarCupom(c), doAparelho(id), desde(dia),
-// fila() e gravarFila({ id, i }) (último prêmio que saiu),
 // chaveCpf(cpf) (resumo que não mostra o número), temCpf(chave), gravarCadastro(chave, cadastro)
 export function regras(s, agora = Date.now) {
   const hoje = () => diaDe(agora());
@@ -87,7 +90,7 @@ export function regras(s, agora = Date.now) {
   async function cliente(aparelho) {
     const c = await config(), ultimo = aparelho ? await s.doAparelho(aparelho) : null;
     return { loja: c.loja, ativo: c.ativo, validade: c.validade, minimo: c.minimo || 0, premios: c.premios, autorizacao: c.autorizacao || '', avaliar: c.avaliar.ligado ? c.avaliar.link : '',
-      cupom: mostra(ultimo), podeGirar: c.ativo && !ultimo?.registradoEm && !pendente(ultimo), hoje: hoje() };
+      cupom: mostra(ultimo), podeGirar: c.ativo && !ultimo?.registradoEm && !pendente(ultimo), hoje: hoje(), periodo: c.periodo || 60, vez: vezDe(agora(), c.periodo || 60) };
   }
   async function girar(aparelho) {
     if (!aparelho) falha('Abra a página de novo para girar.');
@@ -95,10 +98,10 @@ export function regras(s, agora = Date.now) {
     if (!c.ativo) falha('A roleta está parada agora.', 409);
     if (pendente(ultimo)) return { cupom: mostra(ultimo), repetido: true };
     if (ultimo?.registradoEm) falha('Este celular já registrou um prêmio. É um prêmio por CPF.', 409);
-    const dia = hoje(), i = daVez(c.premios, await s.fila()), { id, nome, curto, icone, condicao } = c.premios[i];
+    const dia = hoje(), { id, nome, curto, icone, condicao } = premioDe(c.premios, dia, vezDe(agora(), c.periodo || 60));
     let codigo; do codigo = novoCodigo(); while (await s.cupom(codigo));
     const cupom = { codigo, aparelho, premio: { id, nome, curto, icone, condicao }, minimo: c.minimo || 0, dia, giradoEm: agora(), registradoEm: 0, usadoEm: 0, valeDe: soma(dia, 1), valeAte: soma(dia, c.validade) };
-    await s.gravarCupom(cupom); await s.gravarFila({ id, i });
+    await s.gravarCupom(cupom);
     return { cupom: mostra(cupom) };
   }
   async function registrar(aparelho, codigo, dados) {
@@ -148,6 +151,5 @@ export function regras(s, agora = Date.now) {
     return { girados: t('girados'), registrados: t('registrados'), usados: t('usados'), por: Object.values(por).sort((a, b) => b.girados - a.girados),
       ultimos: l.filter(c => c.usadoEm).sort((a, b) => b.usadoEm - a.usadoEm).slice(0, 8).map(mostra) };
   }
-  const proximo = async () => { const c = await config(); return c.premios[daVez(c.premios, await s.fila())].id; };
-  return { config, proximo, cliente, girar, registrar, ver, consultar, baixar, desfazer, numeros, async salvar(d) { const c = limparConfig(d); await s.gravarConfig(c); return c; } };
+  return { config, cliente, girar, registrar, ver, consultar, baixar, desfazer, numeros, async salvar(d) { const c = limparConfig(d); await s.gravarConfig(c); return c; } };
 }

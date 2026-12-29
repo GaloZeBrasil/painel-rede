@@ -19,7 +19,7 @@ export function servidor() {
     cliente: () => pedir('cliente'), girar: () => pedir('girar', {}), registrar: (codigo, dados) => pedir('registrar', { ...dados, codigo }), ver: codigo => pedir('ver', { codigo }),
     quem: () => pedir('quem'), entrar: codigo => pedir('entrar', { codigo }), sair: () => pedir('sair', {}),
     consultar: codigo => pedir('consultar', { codigo }), baixar: codigo => pedir('baixar', { codigo }), desfazer: codigo => pedir('desfazer', { codigo }),
-    numeros: () => pedir('numeros'), config: () => pedir('config'), proximo: async () => (await pedir('proximo')).id, salvar: c => pedir('salvar', c)
+    numeros: () => pedir('numeros'), config: () => pedir('config'), salvar: c => pedir('salvar', c)
   };
 }
 
@@ -30,7 +30,7 @@ const gaveta = {
 };
 const resumo = async t => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))].map(b => b.toString(16).padStart(2, '0')).join('');
 export function teste(db, fixa = null) {
-  let adianta = 0, aparelho = gaveta.ler('aparelho');
+  let adianta = 0, horas = 0, aparelho = gaveta.ler('aparelho');
   const novo = () => { aparelho = crypto.randomUUID(); gaveta.por('aparelho', aparelho); };
   if (!aparelho) novo();
   const dados = s => s.exists ? structuredClone(s.data()) : null, lista = s => s.docs.map(d => structuredClone(d.data()));
@@ -38,7 +38,6 @@ export function teste(db, fixa = null) {
   const s = db ? {
     async config() { return dados(await db.doc('config/atual').get()) || structuredClone(exemplo); },
     gravarConfig: c => db.doc('config/atual').set({ ...c, ativo: true }),
-    async fila() { return dados(await db.doc('config/fila').get()); }, gravarFila: f => db.doc('config/fila').set(f),
     async cupom(c) { return dados(await db.doc('cupons/' + c).get()); },
     gravarCupom: c => db.doc('cupons/' + c.codigo).set(c),
     async doAparelho(id) { return lista(await db.collection('cupons').where('aparelho', '==', id).limit(200).get()).sort((a, b) => b.giradoEm - a.giradoEm)[0] || null; },
@@ -49,21 +48,20 @@ export function teste(db, fixa = null) {
     chaveCpf: resumo, temCpf: k => !!(gaveta.ler('cadastros') || {})[k], gravarCadastro: (k, c) => gaveta.por('cadastros', { ...gaveta.ler('cadastros'), [k]: c }),
     cadastros: () => Object.values(gaveta.ler('cadastros') || {}),
     config: () => gaveta.ler('config') || structuredClone(exemplo), gravarConfig: c => gaveta.por('config', { ...c, ativo: true }),
-    fila: () => gaveta.ler('fila'), gravarFila: f => gaveta.por('fila', f),
     cupom: c => cupons()[c] || null, gravarCupom: c => gaveta.por('cupons', { ...cupons(), [c.codigo]: c }),
     doAparelho: id => Object.values(cupons()).filter(c => c.aparelho === id).sort((a, b) => b.giradoEm - a.giradoEm)[0] || null,
     desde: dia => Object.values(cupons()).filter(c => c.dia >= dia)
   };
   if (fixa) Object.assign(s, { config: () => structuredClone(fixa), gravarCadastro: (k, c) => gaveta.por('cadastros', { ...gaveta.ler('cadastros'), [k]: { em: c.em } }), gravarCupom: ({ nome, ...c }) => gaveta.por('cupons', { ...cupons(), [c.codigo]: c }) });
-  const r = regras(s, () => Date.now() + adianta * 864e5), seguro = f => async (...a) => {
+  const r = regras(s, () => Date.now() + adianta * 864e5 + horas * 36e5), seguro = f => async (...a) => {
     try { return await f(...a); } catch (e) { if (e.claro) throw e; console.error(e); throw claro('Não foi possível salvar agora. Tente de novo.'); }
   };
   const api = { modo: 'teste', juntos: !!db, cliente: () => r.cliente(aparelho), girar: () => r.girar(aparelho), registrar: (c, d) => r.registrar(aparelho, c, d), ver: r.ver, cadastros: () => s.cadastros(),
-    quem: async () => ({ papel: 'gerente' }), consultar: r.consultar, baixar: r.baixar, desfazer: r.desfazer, numeros: r.numeros, config: r.config, proximo: r.proximo, salvar: r.salvar };
+    quem: async () => ({ papel: 'gerente' }), consultar: r.consultar, baixar: r.baixar, desfazer: r.desfazer, numeros: r.numeros, config: r.config, salvar: r.salvar };
   for (const k in api) if (typeof api[k] === 'function') api[k] = seguro(api[k]);
-  return { ...api, outroCliente: novo, amanha(n) { adianta = n; }, get adiantado() { return adianta; } };
+  return { ...api, outroCliente: novo, maisUmaHora() { horas++; }, amanha(n) { adianta = n; }, get adiantado() { return adianta; } };
 }
 export function demonstracao(est) {
   const a = teste(null, { ...est, ativo: true, avaliar: { ligado: !!est.avaliar, link: est.avaliar } });
-  return { modo: 'demo', cliente: a.cliente, girar: a.girar, registrar: a.registrar, ver: a.ver, outroCliente: a.outroCliente, amanha: a.amanha };
+  return { modo: 'demo', cliente: a.cliente, girar: a.girar, registrar: a.registrar, ver: a.ver, outroCliente: a.outroCliente, maisUmaHora: a.maisUmaHora, amanha: a.amanha };
 }
