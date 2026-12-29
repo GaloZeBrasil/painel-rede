@@ -5,19 +5,20 @@
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Gira, Zé! Roleta da Galo Zé</title>
-<meta name="claude:search" content="Roleta de prêmios de uma loja de frango frito, aberta por um QR code na mesa. O cliente gira a roda, ganha o prêmio da hora, faz um cadastro com nome, CPF e WhatsApp e recebe um cupom com código para o próximo pedido. Tem a tela do caixa, que confere o código e dá baixa, e a tela para trocar os prêmios. Visual vermelho, laranja e branco.">
+<script>function denovo(){var n=+(sessionStorage.gzn||0);if(n<8){sessionStorage.gzn=n+1;setTimeout(function(){location.reload()},2500)}}</script>
+<meta name="claude:search" content="Roleta de prêmios de uma loja de frango frito, aberta por um QR code na mesa. O cliente gira a roda, ganha o prêmio do horário, faz um cadastro com nome, CPF e WhatsApp e recebe um cupom com código para o próximo pedido. Tem a tela do caixa, que confere o código e dá baixa, e a tela para trocar os prêmios. Visual vermelho, laranja e branco.">
 <meta name="theme-color" content="#7A1915">
 <link rel="icon" href="img/frango-laranja.png">
 <link rel="apple-touch-icon" href="img/frango-laranja.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap">
-<link rel="stylesheet" href="v-84f22a48/estilo.css">
+<link rel="stylesheet" href="v-84f22a48/estilo.css" onerror="denovo()">
 </head>
 <body>
 <nav id="barra" hidden></nav>
 <main id="tela"><p class="espera">Abrindo a roleta…</p></main>
 <dialog id="regras" aria-labelledby="reg-t"></dialog>
-<script src="v-84f22a48/qrcode.js"></script>
-<script type="module" src="v-84f22a48/app.js"></script>
+<script src="v-84f22a48/qrcode.js" onerror="denovo()"></script>
+<script type="module" onload="sessionStorage.removeItem('gzn')" src="v-84f22a48/app.js" onerror="denovo()"></script>
 </body>
 </html>
