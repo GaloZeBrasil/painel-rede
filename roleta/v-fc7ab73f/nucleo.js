@@ -13,7 +13,7 @@ export const limparCodigo = t => String(t || '').toUpperCase().replace(/[^0-9A-Z
 
 const p = (id, nome, curto, icone, exemplo = true, condicao = 'Em um novo pedido na loja.') => ({ id, nome, curto, icone, condicao, exemplo });
 export const EXEMPLO = {
-  loja: 'Rio Preto', ativo: false, conferido: false, autorizacao: '', periodo: 1, validade: 7, minimo: 50,
+  loja: 'Murchid', ativo: false, conferido: false, autorizacao: '', empresa: '', cnpj: '', contato: '', periodo: 1, validade: 7, minimo: 50,
   premios: [p('desc20', '20% de desconto', 'Desconto', 'desc20', false), p('batata', 'Batata P', 'Batata P', 'batata', false),
     p('entrega', 'Entrega grátis', 'Entrega grátis', 'entrega', false, 'Em um novo pedido no delivery próprio da loja.'), p('desc10', '10% de desconto', 'Desconto', 'desc10', false),
     p('refri', 'Refrigerante lata', 'Refri lata', 'refri'), p('polenta', 'Polenta P', 'Polenta P', 'polenta'), p('mandioca', 'Mandioca P', 'Mandioca P', 'mandioca'), p('molho', 'Molho extra', 'Molho extra', 'molho')],
@@ -55,6 +55,13 @@ export function limparCadastro(d) {
   if (typeof d.ofertas !== 'boolean') falha('Responda Sim ou Não para as ofertas no WhatsApp.');
   return { nome, cpf, whatsapp, ofertas: d.ofertas };
 }
+// CNPJ com 14 posições; as 12 primeiras podem ter letras. Peso vale igual para números e letras (código do caractere menos 48).
+export function cnpjBom(v) {
+  const c = String(v || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
+  if (!/^[0-9A-Z]{12}\d{2}$/.test(c) || /^(.)\1+$/.test(c)) return null;
+  const dv = n => { let s = 0; for (let i = 0; i < n; i++) s += (c.charCodeAt(i) - 48) * ((n - 1 - i) % 8 + 2); const r = s % 11; return r < 2 ? 0 : 11 - r; };
+  return dv(12) === Number(c[12]) && dv(13) === Number(c[13]) ? c.replace(/^(..)(...)(...)(....)(..)$/, '$1.$2.$3/$4-$5') : null;
+}
 export function limparConfig(d) {
   const premios = (Array.isArray(d?.premios) ? d.premios : []).slice(0, 12).map((x, i) => {
     const nome = texto(x.nome, 40);
@@ -69,7 +76,8 @@ export function limparConfig(d) {
   const periodo = PERIODOS.includes(Number(d.periodo ?? 60)) ? Number(d.periodo ?? 60) : falha('Escolha de quanto em quanto tempo o prêmio muda.');
   const link = texto(d.avaliar?.link, 300);
   if (link && !/^https:\/\/((www|search|maps)\.)?google\.com(\.br)?\/|^https:\/\/(g\.page|maps\.app\.goo\.gl)\//.test(link)) falha('O link de avaliação precisa ser do Google e começar com https://.');
-  return { loja: texto(d.loja, 40) || 'Rio Preto', ativo: !!d.ativo, conferido: d.conferido === true, autorizacao: texto(d.autorizacao, 40), periodo, validade, minimo, premios, avaliar: { ligado: !!d.avaliar?.ligado && !!link, link } };
+  const empresa = texto(d.empresa, 100), contato = texto(d.contato, 80), cnpj = texto(d.cnpj, 20) ? cnpjBom(d.cnpj) ?? falha('Confira o CNPJ: ele tem 14 posições.') : '';
+  return { empresa, cnpj, contato, loja: texto(d.loja, 40) || 'Murchid', ativo: !!d.ativo, conferido: d.conferido === true, autorizacao: texto(d.autorizacao, 40), periodo, validade, minimo, premios, avaliar: { ligado: !!d.avaliar?.ligado && !!link, link } };
 }
 
 // s é onde os dados ficam: config(), gravarConfig(c), cupom(codigo), gravarCupom(c), doAparelho(id), desde(dia),
@@ -90,7 +98,7 @@ export function regras(s, agora = Date.now) {
 
   async function cliente(aparelho) {
     const c = await config(), ultimo = aparelho ? await s.doAparelho(aparelho) : null;
-    return { loja: c.loja, ativo: c.ativo, validade: c.validade, minimo: c.minimo || 0, premios: c.premios, autorizacao: c.autorizacao || '', avaliar: c.avaliar.ligado ? c.avaliar.link : '',
+    return { empresa: c.empresa || '', cnpj: c.cnpj || '', contato: c.contato || '', loja: c.loja, ativo: c.ativo, validade: c.validade, minimo: c.minimo || 0, premios: c.premios, autorizacao: c.autorizacao || '', avaliar: c.avaliar.ligado ? c.avaliar.link : '',
       cupom: mostra(ultimo), podeGirar: c.ativo && !ultimo?.registradoEm && !pendente(ultimo), hoje: hoje(), periodo: c.periodo || 60, vez: vezDe(agora(), c.periodo || 60) };
   }
   async function girar(aparelho) {

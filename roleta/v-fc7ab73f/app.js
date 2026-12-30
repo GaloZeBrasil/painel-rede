@@ -89,10 +89,6 @@ function ganhou(c, festejar) {
 const soNum = t => t.replace(/\D/g, '');
 const mCpf = t => { const n = soNum(t).slice(0, 11); return n.replace(/^(\d{3})(\d)/, '$1.$2').replace(/^(\d{3}\.\d{3})(\d)/, '$1.$2').replace(/^(\d{3}\.\d{3}\.\d{3})(\d)/, '$1-$2'); };
 const mFone = t => { let n = soNum(t); if (n.length > 11 && n.startsWith('55')) n = n.slice(2); n = n.slice(0, 11); return n.length < 3 ? n : `(${n.slice(0, 2)}) ${n.slice(2, 7)}${n.length > 7 ? '-' + n.slice(7) : ''}`; };
-function inventado() {
-  const v = Array.from({ length: 9 }, () => Math.floor(Math.random() * 10)), d = k => { let q = 0; for (let i = 0; i < k; i++) q += v[i] * (k + 1 - i); return q * 10 % 11 % 10; };
-  v.push(d(9)); v.push(d(10)); return v.join('');
-}
 function cadastro(c) {
   $('#festa')?.remove();
   const dias = Math.round((Date.parse(c.valeAte) - Date.parse(c.valeDe)) / 864e5) + 1;
@@ -106,11 +102,10 @@ function cadastro(c) {
       <div class="simnao"><label><input type="radio" name="ofe" value="sim"><span>Sim</span></label><label><input type="radio" name="ofe" value="nao"><span>Não</span></label></div></fieldset>
     <p class="erro" id="er" role="alert" hidden></p><button class="bt pt" id="envia">Registrar meu prêmio</button>
     <button type="button" class="lk" id="ver-regras">Ver as regras e o uso dos seus dados</button>
-    ${api.modo !== 'site' ? '<button type="button" class="bt fino" id="inv">Preencher com dados inventados</button>' : ''}</form>`);
+    </form>`);
   $('#cpf').oninput = e => { e.target.value = mCpf(e.target.value); };
   $('#zap').oninput = e => { e.target.value = mFone(e.target.value); };
   $('#ver-regras').onclick = regras;
-  if ($('#inv')) $('#inv').onclick = () => { const f = inventado(); $('#nome').value = 'Cliente de Teste'; $('#cpf').value = mCpf(f); $('#zap').value = mFone('1790000' + f.slice(0, 4)); };
   $('#fc').addEventListener('input', () => { $('#er').textContent = ''; });
   $('#fc').onsubmit = ev => { ev.preventDefault(); $('#er').hidden = false; tentar($('#envia'), $('#er'), async () => {
     guardado((await api.registrar(c.codigo, { nome: $('#nome').value, cpf: $('#cpf').value, whatsapp: $('#zap').value, ofertas: { sim: true, nao: false }[$('[name=ofe]:checked')?.value] })).cupom, true);
@@ -138,7 +133,7 @@ async function regras() {
   janela.innerHTML = `<div class="jan"><h2 id="reg-t" tabindex="-1" autofocus style="outline:0;box-shadow:none">Regras da roleta</h2>
     <ul>${demo ? '<li><b>Esta é uma demonstração. Os prêmios ainda não valem e nenhum dado é enviado ou guardado.</b></li>' : ''}<li>Todo mundo que gira ganha. O prêmio muda a cada ${tempo(est.periodo).replace(/^1 /, '')} e é igual para todos que giram no mesmo ${est.periodo === 1 ? 'minuto' : 'horário'}. A tabela abaixo mostra cada um.</li><li>É um prêmio por CPF. Para registrar, é preciso ter 18 anos ou mais.</li><li>O prêmio pode ser usado a partir do dia seguinte ao giro, em até ${v} ${v > 1 ? 'dias' : 'dia'}, na Galo Zé ${esc(est.loja)}. Não vale em aplicativos de entrega.</li>${est.minimo > 0 ? `<li>O prêmio só vale em um novo pedido${apartir(est.minimo)}.</li>` : ''}<li>Só um prêmio por pedido.</li>${[...new Set(est.premios.map(p => p.condicao).filter(Boolean))].map(k => `<li>${esc(est.premios.filter(p => p.condicao === k).map(p => p.nome).join(', '))}: ${esc(k[0].toLowerCase() + k.slice(1))}</li>`).join('')}<li>O prêmio não é trocado por dinheiro.</li>${est.autorizacao ? `<li>Autorização do Ministério da Fazenda: ${esc(est.autorizacao)}.</li>` : ''}</ul>
     <div><h3>Tabela de prêmios</h3><label class="campo">Dia<select id="tab-dia">${Array.from({ length: 7 }, (_, i) => N.soma(est.hoje, i)).map((d, i) => `<option value="${d}">${i ? '' : 'Hoje, '}${N.br(d)}</option>`).join('')}</select></label>${est.periodo < 60 ? `<label class="campo" style="margin-top:8px">Horário<select id="tab-hora">${Array.from({ length: 24 }, (_, i) => `<option value="${i}" ${i === Math.floor(est.vez * est.periodo / 60) ? 'selected' : ''}>${(i + 5) % 24}h às ${(i + 6) % 24}h</option>`).join('')}</select></label>` : ''}<ol class="horas" id="horas"></ol><p class="nota">Cada prêmio vale por ${tempo(est.periodo)} a partir do horário mostrado. A cada dia a ordem avança um prêmio. O dia da tabela começa às 5h.</p></div>
-    <div><h3>Seus dados</h3><p>A Galo Zé ${esc(est.loja)} guarda nome completo, CPF e WhatsApp numa planilha privada, para registrar o prêmio, garantir um por CPF e falar com você sobre ele. Só manda ofertas para quem respondeu Sim. Um número aleatório fica neste celular para reconhecer o seu cupom.</p><p style="margin-top:8px">Você pode pedir no balcão, quando quiser, para ver, corrigir ou apagar seus dados, ou para parar de receber ofertas.</p></div>
+    <div><h3>Seus dados</h3><p>${est.empresa ? `Quem cuida dos seus dados é ${esc(est.empresa)}, CNPJ ${esc(est.cnpj)}. ` : ''}A Galo Zé ${esc(est.loja)} guarda nome completo, CPF e WhatsApp numa planilha privada, para registrar o prêmio, garantir um por CPF e falar com você sobre ele. Só manda ofertas para quem respondeu Sim. Um número aleatório fica neste celular para reconhecer o seu cupom.</p><p style="margin-top:8px">Você pode pedir no balcão${est.contato ? ` ou em ${esc(est.contato)}` : ''}, quando quiser, para ver, corrigir ou apagar seus dados, ou para parar de receber ofertas. Eles ficam guardados enquanto forem usados para isso, ou até você pedir para apagar.</p></div>
     <button class="bt pt" id="fecha">Fechar</button></div>`;
   const horas = () => { const d = $('#tab-dia').value; $('#horas').innerHTML = N.tabela(est.premios, d, est.periodo).filter(x => est.periodo >= 60 || Math.floor(x.vez * est.periodo / 60) === Number($('#tab-hora').value)).map(({ vez, inicio, premio }) => `<li ${d === est.hoje && vez === est.vez ? 'aria-current="time"' : ''}><b>${inicio}</b><span>${esc(premio.nome)}</span></li>`).join(''); };
   $('#tab-dia').onchange = horas; if ($('#tab-hora')) $('#tab-hora').onchange = horas; horas();
@@ -182,7 +177,7 @@ async function numeros() {
   const onde = $('#nums');
   try {
     const n = await api.numeros(); if (!onde.isConnected) return;
-    onde.innerHTML = `${n.faltam ? `<p class="erro">${Number(n.faltam)} ${n.faltam > 1 ? 'cadastros ainda não foram' : 'cadastro ainda não foi'} para a planilha. O site tenta de novo sozinho.</p>` : ''}<h2>Últimos 30 dias</h2><div class="cont"><div><b>${n.girados}</b><span>giros</span></div><div><b>${n.registrados}</b><span>registrados</span></div><div><b>${n.usados}</b><span>entregues</span></div></div>
+    onde.innerHTML = `${n.planilha === false ? '<p class="erro">A planilha de cadastros ainda não está ligada ao site.</p>' : ''}${n.faltam ? `<p class="erro">${Number(n.faltam)} ${n.faltam > 1 ? 'cadastros ainda não foram' : 'cadastro ainda não foi'} para a planilha. O site tenta de novo sozinho.</p>` : ''}<h2>Últimos 30 dias</h2><div class="cont"><div><b>${n.girados}</b><span>giros</span></div><div><b>${n.registrados}</b><span>registrados</span></div><div><b>${n.usados}</b><span>entregues</span></div></div>
       ${n.por.length ? `<table class="tab"><thead><tr><th>Prêmio</th><th class="num">Giros</th><th class="num">Entregues</th></tr></thead><tbody>${n.por.map(p => `<tr><td>${esc(p.nome)}</td><td class="num">${Number(p.girados)}</td><td class="num">${Number(p.usados)}</td></tr>`).join('')}</tbody></table>` : '<p class="nota">Nenhum giro ainda.</p>'}
       ${n.ultimos.length ? `<h2>Últimas entregas</h2><table class="tab"><tbody>${n.ultimos.map(c => `<tr><td>${esc(c.premio.nome)}</td><td>${esc(separado(c.codigo))}</td><td class="num">${hora(c.usadoEm)}</td></tr>`).join('')}</tbody></table>` : ''}`;
   } catch (e) { onde.innerHTML = `<p class="erro">${esc(e.claro ? e.message : 'Não consegui ler os números.')}</p>`; }
@@ -204,7 +199,8 @@ async function premios() {
       <section class="bloco"><h2>Troca, validade e valor</h2><label class="campo">O prêmio muda a cada<select id="per">${N.PERIODOS.map(n => `<option value="${n}" ${n === Number(c.periodo || 60) ? 'selected' : ''}>${tempo(n)}</option>`).join('')}</select></label><div class="dois"><label class="campo">Prazo para usar o prêmio, em dias<input type="number" id="val" min="1" max="180" value="${Number(c.validade)}"></label><label class="campo">Pedido mínimo, em reais<input type="text" id="min" inputmode="decimal" maxlength="7" value="${esc(String(c.minimo || 0).replace('.', ','))}"></label></div></section>
       <section class="bloco"><h2>Convite para avaliar no Google</h2><p class="nota">Aparece antes da roleta, com opção de pular, e não muda nada no prêmio. O Google proíbe dar brinde em troca de avaliação.</p>
         <label class="chave"><input type="checkbox" id="avl" ${c.avaliar.ligado ? 'checked' : ''}>Mostrar o convite</label><label class="campo">Link de avaliação da loja<input type="url" id="avk" value="${esc(c.avaliar.link)}"></label></section>
-      ${api.modo === 'site' ? `<section class="bloco"><h2>Roleta para os clientes</h2><p class="nota">Antes de ligar, peça a um advogado para conferir se a tabela por horário dispensa a autorização do Ministério da Fazenda.</p><label class="chave"><input type="checkbox" id="cnf" ${c.conferido ? 'checked' : ''}>Um advogado conferiu as regras, com este período de troca</label><label class="campo">Número da autorização, se houver<input type="text" id="aut" maxlength="40" value="${esc(c.autorizacao)}"></label><label class="chave"><input type="checkbox" id="atv" ${c.ativo ? 'checked' : ''}>Roleta valendo</label></section>` : ''}
+      ${api.modo === 'site' ? `<section class="bloco"><h2>Dados da empresa</h2><p class="nota">Aparecem nas regras, na parte sobre o uso dos dados do cliente. Sem eles a roleta não liga.</p><label class="campo">Razão social<input type="text" id="emp" maxlength="100" value="${esc(c.empresa || '')}"></label><label class="campo">CNPJ<input type="text" id="cnj" maxlength="20" value="${esc(c.cnpj || '')}"></label><label class="campo">WhatsApp ou e-mail para pedidos sobre dados<input type="text" id="cto" maxlength="80" value="${esc(c.contato || '')}"></label></section>
+      <section class="bloco"><h2>Roleta para os clientes</h2><p class="nota">Antes de ligar, peça a um advogado para conferir se a tabela por horário dispensa a autorização do Ministério da Fazenda.</p><label class="chave"><input type="checkbox" id="cnf" ${c.conferido ? 'checked' : ''}>Um advogado conferiu as regras, com este período de troca</label><label class="campo">Número da autorização, se houver<input type="text" id="aut" maxlength="40" value="${esc(c.autorizacao)}"></label><label class="chave"><input type="checkbox" id="atv" ${c.ativo ? 'checked' : ''}>Roleta valendo</label></section>` : ''}
       <div class="salvo" id="sal" ${mudou ? '' : 'hidden'}><p id="av" role="status">${mudou ? 'Mudanças ainda não salvas' : ''}</p><button class="bt" id="salvar">Salvar</button></div></form>`);
     scrollTo(0, y);
     const f = $('#cfg');
@@ -215,7 +211,7 @@ async function premios() {
         if (e.dataset.k === 'nome') { e.closest('.premio').querySelector('.topo b').textContent = `${Number(i) + 1}. ${e.value || 'Novo prêmio'}`; }
         if (e.dataset.k === 'icone') e.closest('.premio').querySelector('.topo svg').outerHTML = desenho(e.value);
       } else if (e.id === 'per') { c.periodo = Number(e.value); c.conferido = false; if ($('#cnf')) $('#cnf').checked = false; } else if (e.id === 'val') c.validade = e.value; else if (e.id === 'min') c.minimo = e.value;
-      else if (e.id === 'avl') c.avaliar.ligado = e.checked; else if (e.id === 'avk') c.avaliar.link = e.value; else if (e.id === 'cnf') c.conferido = e.checked; else if (e.id === 'atv') c.ativo = e.checked; else if (e.id === 'aut') c.autorizacao = e.value;
+      else if (e.id === 'avl') c.avaliar.ligado = e.checked; else if (e.id === 'avk') c.avaliar.link = e.value; else if (e.id === 'cnf') c.conferido = e.checked; else if (e.id === 'atv') c.ativo = e.checked; else if (e.id === 'aut') c.autorizacao = e.value; else if (e.id === 'emp') c.empresa = e.value; else if (e.id === 'cnj') c.cnpj = e.value; else if (e.id === 'cto') c.contato = e.value;
       suja();
     };
     f.onclick = ev => {
