@@ -68,7 +68,9 @@ function conferir(){
   const contado = parse($('contado').value), fica = parse($('fica').value), troco = parse($('troco_inicial').value);
   const p = $('chk'), avisos = []; p.hidden = true; p.className='chk';
   const ns = [contado,fica].every(n => n!==null && !isNaN(n));
-  if(ns && resposta('depois') && !usadas('depois').some(l => l.valor===null || isNaN(l.valor))){
+  // Espera a retirada do passo 5 estar preenchida para não avisar antes da hora
+  const us = usadas('depois'), pronto = ns && (resposta('depois')==='nao' || (us.length>0 && us.every(l => l.valor>0)));
+  if(pronto){
     const tirou = soma('depois'), deve = r2(contado-tirou);
     if(Math.abs(deve-fica) >= .01){
       avisos.push('Os números não fecham. Você contou '+brl(contado)+(tirou?' e tirou '+brl(tirou):' e não tirou nada depois')+
@@ -81,7 +83,7 @@ function conferir(){
      && r2(contado+soma('antes')-soma('entradas')-troco) < 0)
     avisos.push('A gaveta tem menos dinheiro do que o troco inicial. Veja se faltou lançar alguma saída no passo 2.');
   if(avisos.length){ p.classList.add('bad'); p.textContent = avisos.join(' ')+' Conte de novo. Se estiver certo, explique em Observação.'; p.hidden=false; }
-  else if(ns && resposta('depois')){ p.classList.add('ok'); p.textContent='A contagem fecha.'; p.hidden=false; }
+  else if(pronto){ p.classList.add('ok'); p.textContent='A contagem fecha.'; p.hidden=false; }
   return avisos;
 }
 function mudou(){
