@@ -18,6 +18,8 @@ A meta do mês fica em `tv2.js` (`GZ_META_CRESC`, em %).
 - `caixa/` — formulário de fechamento do caixa das atendentes, sem login. Abre em `/caixa/`; por enquanto só Rio Preto.
 - `caixa/unidades.js` — lista de unidades e o endereço do Apps Script que recebe os envios e grava na planilha "Fechamentos do caixa Galo Zé" (uma aba por unidade).
 
+- `caixa-teste/` — versão de teste do fechamento só com o dinheiro. Abre em `/caixa-teste/`, não envia e não guarda nada.
+
 ## Roleta das mesas (`roleta/`)
 
 - `roleta/` — demonstração da roleta de prêmios, sem login e sem servidor. Abre em `/roleta/`. Os prêmios não valem e nenhum dado é enviado.

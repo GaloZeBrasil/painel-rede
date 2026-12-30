@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Fechamento do caixa Galo Zé</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+@font-face{font-family:"GZ Matiz";src:url(/img/matiz.ttf) format("truetype");font-display:swap}
+:root{--gr:#7A1915;--go:#FF922D;--gc:#FFF7EF;--gk:#252525;--page:#F3E9DF;--line:rgba(37,37,37,.14);--mut:rgba(37,37,37,.68);
+  --ok:#167a3a;--bad:#B3261E;--wait:#8a5a00;--wait-soft:#ffe9cc;--num:"GZ Matiz","Arial Black",Impact,sans-serif;color-scheme:light}
+[hidden]{display:none!important}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--page);color:var(--gk);font:16px/1.5 "Inter",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.wrap{max-width:620px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-right,0px)) 48px max(16px,env(safe-area-inset-left,0px));display:grid;gap:16px}
+.p{border-radius:14px;padding:clamp(18px,4vw,26px);display:grid;gap:14px;position:relative;overflow:hidden}
+.red{background:var(--gr);color:#fff}.cream{background:var(--gc)}.black{background:var(--gk);color:#fff}
+.hero{min-height:210px;align-content:end}
+.logo{display:block;width:clamp(96px,24vw,136px);height:auto;margin:0 auto 6px}
+.chick{position:absolute;right:-28px;bottom:-36px;width:clamp(150px,42vw,250px);opacity:.18;pointer-events:none}
+.hero>*:not(.chick){position:relative}
+.unit{margin:0;font-size:15px;font-weight:700;color:var(--go)}
+h1{margin:0;font-family:var(--num);font-weight:400;font-size:clamp(34px,8vw,50px);line-height:1.02;color:#fff}
+h2{margin:0;font-size:clamp(19px,4vw,23px);font-weight:800;line-height:1.15}
+h3{margin:0 0 4px;font-size:14px;font-weight:800;color:var(--gr)}
+.sub{margin:0;font-size:15px;max-width:44ch;opacity:.92}
+.banner{background:var(--wait-soft);color:var(--wait);border-radius:10px;padding:10px 14px;font-size:14px;font-weight:600;margin:0}
+.row{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+label{font-weight:600}
+.hint{display:block;font-size:13px;color:var(--mut);font-weight:400}
+.field{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:12px;align-items:center;padding-block:9px;border-top:1px dashed var(--line)}
+.group .field:first-of-type{border-top:0}
+input,textarea{font:inherit;font-size:16px;color:var(--gk);background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;min-height:44px}
+input.money{font-family:var(--num);font-size:18px;text-align:right}
+input[aria-invalid=true]{border-color:var(--bad)}
+input[type=date]{width:auto;font-weight:600}
+input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+textarea{min-height:64px;resize:vertical}
+.group{display:grid}
+.n{font-family:var(--num);white-space:nowrap}
+button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:13px 24px;min-height:44px;cursor:pointer;background:var(--gr);color:#fff}
+button[disabled]{opacity:.5;cursor:default}
+button.ghost{background:transparent;color:var(--gr);border:1.5px solid var(--gr)}
+.msg{font-size:14px;margin:0;font-weight:600}
+.msg.err{color:var(--bad)}.msg.ok{color:var(--ok)}
+.warn{font-size:13px;color:var(--bad);margin:4px 0 0;font-weight:600}
+.done dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;margin:0}
+.done dt{color:rgba(255,255,255,.75)}.done dd{margin:0;text-align:right;font-family:var(--num)}
+.done .big{font-size:clamp(28px,7vw,38px);color:var(--go);font-family:var(--num)}
+@media (max-width:420px){.field{grid-template-columns:minmax(0,1fr) 130px}input.money{font-size:16px}}
+@media (prefers-reduced-motion:no-preference){.chick{animation:fl 7s ease-in-out infinite alternate}@keyframes fl{from{transform:translateY(6px) rotate(-1deg)}to{transform:translateY(-6px) rotate(2deg)}}}
+.step{background:#fff;border-radius:12px;padding:16px;display:grid;gap:12px}
+.step>h3{display:flex;align-items:center;gap:10px;margin:0;font-size:17px;line-height:1.25;color:var(--gk)}
+.num{flex:none;width:28px;height:28px;border-radius:50%;background:var(--gr);color:#fff;display:grid;place-items:center;font-size:14px;font-weight:800}
+.step>p{margin:0;font-size:14px;color:var(--mut)}
+.step.key{background:var(--go)}.step.key>p,.step.key .hint{color:var(--gk)}.step.key .num{background:var(--gk)}
+.step input:not([type=radio]){background:#fff}
+.step.key input{border-color:transparent}
+input.big{font-size:26px;min-height:60px;padding:10px 14px}
+.yn{border:0;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.yn legend{padding:0;margin-bottom:8px;font-weight:600}
+.yn label{position:relative;display:grid;place-items:center;min-height:46px;border:1.5px solid var(--line);border-radius:10px;cursor:pointer;background:var(--gc)}
+.yn input{position:absolute;inset:0;opacity:0;width:100%;height:100%;min-height:0;margin:0;cursor:pointer}
+.yn label:has(input:checked){background:var(--gr);border-color:var(--gr);color:#fff}
+.yn label:has(input:focus-visible){outline:3px solid var(--go);outline-offset:2px}
+.yn.falta label{border-color:var(--bad)}
+.lin{display:grid;grid-template-columns:120px minmax(0,1fr) 44px;gap:8px;align-items:center}
+.lins{display:grid;gap:8px}
+.lin button{padding:0;width:44px;background:transparent;color:var(--gr);font-size:22px;line-height:1}
+.mais{justify-self:start;background:transparent;color:var(--gr);border:1.5px solid var(--gr);padding:9px 18px}
+.chk{border-radius:10px;padding:12px 14px;font-size:14px;font-weight:600;margin:0}
+.chk.ok{background:#e3f3e8;color:var(--ok)}.chk.bad{background:#fbe4e2;color:var(--bad)}
+.sug{display:none}
+.teste .sug{display:inline-block;background:var(--go);color:var(--gk);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;white-space:nowrap}
+.receb{display:grid;gap:12px}
+.receb dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;margin:0}
+.receb dt{color:var(--mut)}.receb dd{margin:0;text-align:right;font-weight:700}
+#enviar{width:100%;min-height:54px;font-size:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="p red hero">
+    <img class="chick" src="/img/frango-laranja.png" alt="">
+    <img class="logo" src="/img/logo-laranja.png" alt="Galo Zé">
+    <p class="unit" id="unit-name">Galo Zé</p>
+    <h1>Fechamento do caixa</h1>
+    <p class="sub">Agora é só o dinheiro. Não precisa lançar cartão, iFood nem Pix da maquininha.</p>
+  </header>
+
+  <p class="banner" id="aviso-teste" hidden>Versão de teste: nada é enviado nem guardado. O que tem a etiqueta "Sugestão" é ideia nova, para você decidir se fica.</p>
+
+  <section class="p cream" id="form-box">
+    <form id="form" style="display:grid;gap:16px" novalidate>
+      <div class="row"><label for="dia">Dia do movimento</label><input type="date" id="dia"></div>
+      <div style="display:grid;gap:6px"><label for="responsavel">Seu nome<span class="hint">Quem contou a gaveta</span></label><input id="responsavel" autocomplete="name" maxlength="60"></div>
+
+      <div class="step">
+        <h3><span class="num">1</span>Troco inicial</h3>
+        <div class="field" style="padding:0"><label for="troco_inicial">Quanto tinha na gaveta quando o caixa abriu</label><input class="money" id="troco_inicial" inputmode="decimal" placeholder="0,00"></div>
+      </div>
+
+      <div class="step">
+        <h3><span class="num">2</span>Dinheiro que já saiu da gaveta</h3>
+        <fieldset class="yn" id="yn-antes"><legend>Alguém tirou dinheiro da gaveta hoje, antes de você contar?</legend>
+          <label><input type="radio" name="tem-antes" value="nao">Não</label><label><input type="radio" name="tem-antes" value="sim">Sim</label></fieldset>
+        <div id="box-antes" hidden style="display:grid;gap:10px"><div class="lins" id="lins-antes"></div><button type="button" class="mais" id="mais-antes">Adicionar outro</button></div>
+        <p>Conta tudo: entregador, compra, retirada, troca de Pix por dinheiro. Um valor em cada linha.</p>
+      </div>
+
+      <div class="step">
+        <h3><span class="num">3</span><span>Dinheiro que entrou sem ser venda <span class="sug">Sugestão</span></span></h3>
+        <fieldset class="yn" id="yn-entradas"><legend>Alguém colocou dinheiro na gaveta durante o dia?</legend>
+          <label><input type="radio" name="tem-entradas" value="nao">Não</label><label><input type="radio" name="tem-entradas" value="sim">Sim</label></fieldset>
+        <div id="box-entradas" hidden style="display:grid;gap:10px"><div class="lins" id="lins-entradas"></div><button type="button" class="mais" id="mais-entradas">Adicionar outro</button></div>
+        <p>Por exemplo, troco que trouxeram depois que o caixa abriu.</p>
+      </div>
+
+      <div class="step key">
+        <h3><span class="num">4</span>Conte a gaveta agora</h3>
+        <p>Conte antes de olhar o valor no Consumer. Conte tudo o que está na gaveta neste momento, com as moedas, sem tirar nada ainda.</p>
+        <label for="contado">Dinheiro contado</label>
+        <input class="money big" id="contado" inputmode="decimal" placeholder="0,00">
+      </div>
+
+      <div class="step">
+        <h3><span class="num">5</span>Retirada depois da contagem</h3>
+        <fieldset class="yn" id="yn-depois"><legend>Você vai tirar dinheiro da gaveta agora, depois de contar?</legend>
+          <label><input type="radio" name="tem-depois" value="nao">Não</label><label><input type="radio" name="tem-depois" value="sim">Sim</label></fieldset>
+        <div id="box-depois" hidden style="display:grid;gap:10px"><div class="lins" id="lins-depois"></div><button type="button" class="mais" id="mais-depois">Adicionar outro</button></div>
+        <p>Não repita aqui o que você já lançou no passo 2.</p>
+      </div>
+
+      <div class="step">
+        <h3><span class="num">6</span>Quanto ficou na gaveta</h3>
+        <div class="field" style="padding:0"><label for="fica">Troco que fica para amanhã</label><input class="money" id="fica" inputmode="decimal" placeholder="0,00"></div>
+        <p class="chk" id="chk" role="status" aria-live="polite" hidden></p>
+      </div>
+
+      <div class="step">
+        <h3><span class="num">7</span>Pix direto na conta da loja</h3>
+        <fieldset class="yn" id="yn-pix"><legend>Algum cliente fez Pix direto na conta, sem passar pela maquininha?</legend>
+          <label><input type="radio" name="tem-pix" value="nao">Não</label><label><input type="radio" name="tem-pix" value="sim">Sim</label></fieldset>
+        <div id="box-pix" hidden style="display:grid;gap:10px"><div class="lins" id="lins-pix"></div><button type="button" class="mais" id="mais-pix">Adicionar outro</button></div>
+        <p>Pix da maquininha e Pix do site não entram aqui.</p>
+      </div>
+
+      <div style="display:grid;gap:6px">
+        <label for="obs">Observação<span class="hint">Ex.: pedido cancelado, cobrança errada, troco errado</span></label>
+        <textarea id="obs" maxlength="1000"></textarea>
+      </div>
+
+      <p class="msg" id="msg" role="status" aria-live="polite"></p>
+      <button type="submit" id="enviar">Enviar fechamento</button>
+    </form>
+  </section>
+
+  <section class="p black done" id="done" hidden aria-labelledby="t-done">
+    <h2 id="t-done">Fechamento enviado</h2>
+    <p class="sub" id="done-sub"></p>
+    <dl id="done-list"></dl>
+    <div class="row"><button type="button" class="ghost" id="novo" style="background:#fff">Lançar outro dia</button></div>
+  </section>
+
+  <section class="p cream receb" id="receb" hidden>
+    <h2>O que chega para a conferência</h2>
+    <p class="hint" style="margin:0">Só aparece no teste. A atendente não vê estas contas.</p>
+    <dl id="receb-list"></dl>
+  </section>
+</div>
+<script src="unidades.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>
