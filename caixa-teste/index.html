@@ -146,7 +146,15 @@ input.big{font-size:26px;min-height:60px;padding:10px 14px}
       </div>
 
       <div class="step">
-        <h3><span class="num">7</span>Pix direto na conta da loja</h3>
+        <h3><span class="num">7</span>Troco enviado por Pix</h3>
+        <fieldset class="yn" id="yn-troco"><legend>Algum cliente pagou em dinheiro e recebeu o troco por Pix?</legend>
+          <label><input type="radio" name="tem-troco" value="nao">Não</label><label><input type="radio" name="tem-troco" value="sim">Sim</label></fieldset>
+        <div id="box-troco" hidden style="display:grid;gap:10px"><div class="lins" id="lins-troco"></div><button type="button" class="mais" id="mais-troco">Adicionar outro</button></div>
+        <p>Lance cada troco que a loja enviou. Se não lembrar um por um, ponha o total em uma linha só.</p>
+      </div>
+
+      <div class="step">
+        <h3><span class="num">8</span>Pix direto na conta da loja</h3>
         <fieldset class="yn" id="yn-pix"><legend>Algum cliente fez Pix direto na conta, sem passar pela maquininha?</legend>
           <label><input type="radio" name="tem-pix" value="nao">Não</label><label><input type="radio" name="tem-pix" value="sim">Sim</label></fieldset>
         <div id="box-pix" hidden style="display:grid;gap:10px"><div class="lins" id="lins-pix"></div><button type="button" class="mais" id="mais-pix">Adicionar outro</button></div>
@@ -177,6 +185,6 @@ input.big{font-size:26px;min-height:60px;padding:10px 14px}
   </section>
 </div>
 <script src="unidades.js?v=1"></script>
-<script src="app.js?v=2"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>

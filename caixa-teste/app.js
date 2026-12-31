@@ -9,7 +9,8 @@ const LISTAS = {
   antes:    {campo:'saidas_antes',     texto:'Motivo', ex:'Ex.: entregador', exige:true,  passo:'2'},
   entradas: {campo:'entradas',         texto:'Motivo', ex:'Ex.: troco',      exige:true,  passo:'3'},
   depois:   {campo:'retiradas_depois', texto:'Motivo', ex:'Ex.: cofre',      exige:true,  passo:'5'},
-  pix:      {campo:'pix_direto',       texto:'Número do pedido', ex:'Nº do pedido', exige:false, passo:'7'}
+  troco:    {campo:'troco_pix',        texto:'Número do pedido', ex:'Nº do pedido', exige:false, passo:'7'},
+  pix:      {campo:'pix_direto',       texto:'Número do pedido', ex:'Nº do pedido', exige:false, passo:'8'}
 };
 const $ = id => document.getElementById(id);
 const r2 = v => Math.round(v*100)/100;
@@ -47,7 +48,7 @@ function linha(k, valor, motivo){
   const c = LISTAS[k], d = document.createElement('div'); d.className = 'lin';
   const v = document.createElement('input'); v.className='money v'; v.inputMode='decimal'; v.placeholder='0,00'; v.value=valor||''; v.setAttribute('aria-label','Valor, passo '+c.passo);
   const m = document.createElement('input'); m.className='m'; m.maxLength=80; m.placeholder=c.ex; m.value=motivo||''; m.setAttribute('aria-label',c.texto+', passo '+c.passo);
-  if(k==='pix') m.inputMode='numeric';
+  if(k==='pix' || k==='troco') m.inputMode='numeric';
   const x = document.createElement('button'); x.type='button'; x.textContent='×'; x.setAttribute('aria-label','Tirar esta linha');
   x.onclick = () => { d.remove(); if(!$('lins-'+k).children.length) linha(k); mudou(); };
   v.addEventListener('blur', () => { arrumar(v); mudou(); });
@@ -80,8 +81,8 @@ function conferir(){
   const antes = usadas('antes').map(l=>l.valor).filter(Boolean), rep = usadas('depois').find(l => l.valor && antes.includes(l.valor));
   if(rep) avisos.push('O valor '+brl(rep.valor)+' está nos passos 2 e 5. Se for o mesmo dinheiro, deixe só em um.');
   if(contado!==null && !isNaN(contado) && troco!==null && !isNaN(troco) && resposta('antes') && resposta('entradas')
-     && r2(contado+soma('antes')-soma('entradas')-troco) < 0)
-    avisos.push('A gaveta tem menos dinheiro do que o troco inicial. Veja se faltou lançar alguma saída no passo 2.');
+     && r2(contado+soma('antes')-soma('entradas')-soma('troco')-troco) < 0)
+    avisos.push('Tem menos dinheiro na gaveta do que deveria, só com o que você lançou. Veja se faltou lançar alguma saída no passo 2.');
   if(avisos.length){ p.classList.add('bad'); p.textContent = avisos.join(' ')+' Conte de novo. Se estiver certo, explique em Observação.'; p.hidden=false; }
   else if(pronto){ p.classList.add('ok'); p.textContent='A contagem fecha.'; p.hidden=false; }
   return avisos;
@@ -120,7 +121,7 @@ function montar(){
   if(!/^\d{4}-\d\d-\d\d$/.test(dia)) return erro('Escolha o dia do movimento.', $('dia'));
   if(dia > iso(new Date())) return erro('O dia do movimento não pode ser no futuro.', $('dia'));
   if(!$('responsavel').value.trim()) return erro('Escreva o seu nome.', $('responsavel'));
-  const ordem = ['troco_inicial','#antes','#entradas','contado','#depois','fica','#pix'], doc = {};
+  const ordem = ['troco_inicial','#antes','#entradas','contado','#depois','fica','#troco','#pix'], doc = {};
   for(const c of ordem){
     if(c[0]!=='#'){
       const n = parse($(c).value);
@@ -142,7 +143,7 @@ function montar(){
   if(conferir().length && obs.length < 5) return erro('Os números não fecham. Conte de novo ou explique em Observação o que aconteceu.', $('obs'));
   return {formato:'dinheiro', unidade:unidade.id, dia, responsavel:$('responsavel').value.trim().slice(0,60),
     troco_inicial:doc.troco_inicial, dinheiro_contado:doc.contado, dinheiro_caixa:doc.fica,
-    saidas_antes:doc.saidas_antes, entradas:doc.entradas, retiradas_depois:doc.retiradas_depois, pix_direto:doc.pix_direto,
+    saidas_antes:doc.saidas_antes, entradas:doc.entradas, retiradas_depois:doc.retiradas_depois, troco_pix:doc.troco_pix, pix_direto:doc.pix_direto,
     obs:obs.slice(0,1000)};
 }
 $('form').addEventListener('submit', async e => {
@@ -172,12 +173,12 @@ function feito(d){
   $('done-sub').textContent = TESTE ? 'Nada foi guardado. No dia a dia, a atendente vê este resumo depois de enviar.'
     : 'Fechamento de '+br(d.dia)+' de '+unidade.nome+', lançado por '+d.responsavel+'.';
   lista('done-list', [['Troco inicial',brl(d.troco_inicial)],['Saiu antes da contagem',brl(total(d.saidas_antes))],['Entrou sem ser venda',brl(total(d.entradas))],
-    ['Dinheiro contado',brl(d.dinheiro_contado)],['Retirada depois da contagem',brl(total(d.retiradas_depois))],['Ficou na gaveta',brl(d.dinheiro_caixa)],['Pix direto na conta',brl(total(d.pix_direto))]]);
+    ['Dinheiro contado',brl(d.dinheiro_contado)],['Retirada depois da contagem',brl(total(d.retiradas_depois))],['Ficou na gaveta',brl(d.dinheiro_caixa)],['Troco enviado por Pix',brl(total(d.troco_pix))],['Pix direto na conta',brl(total(d.pix_direto))]]);
   if(TESTE){
-    const S = total(d.saidas_antes), D = total(d.retiradas_depois), E = total(d.entradas);
-    const ls = [['Vendas em dinheiro, calculadas',brl(d.dinheiro_contado+S-E-d.troco_inicial)],['Total que saiu no dia',brl(S+D)],
+    const S = total(d.saidas_antes), D = total(d.retiradas_depois), E = total(d.entradas), T = total(d.troco_pix);
+    const ls = [['Vendas em dinheiro, calculadas',brl(d.dinheiro_contado+S-E-T-d.troco_inicial)],['Total que saiu no dia',brl(S+D)],
       ['Diferença na contagem',brl(d.dinheiro_caixa-(d.dinheiro_contado-D))]];
-    [['Saída',d.saidas_antes],['Entrada',d.entradas],['Retirada',d.retiradas_depois],['Pix, pedido',d.pix_direto]].forEach(([n,l]) => l.forEach(x => ls.push([n+': '+(x.motivo||'sem número'),brl(x.valor)])));
+    [['Saída',d.saidas_antes],['Entrada',d.entradas],['Retirada',d.retiradas_depois],['Troco por Pix, pedido',d.troco_pix],['Pix direto, pedido',d.pix_direto]].forEach(([n,l]) => l.forEach(x => ls.push([n+': '+(x.motivo||'sem número'),brl(x.valor)])));
     ls.push(['Cartão, iFood, Pix e voucher','não lançado']);
     lista('receb-list', ls); $('receb').hidden = false;
   }
