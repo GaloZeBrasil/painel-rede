@@ -90,13 +90,14 @@ function conferir(){
 function mudou(){
   NUMS.forEach(c => $(c).setAttribute('aria-invalid', Number.isNaN(parse($(c).value))));
   conferir();
-  const d = {dia:$('dia').value, responsavel:$('responsavel').value, obs:$('obs').value, l:{}};
+  const d = {salvo:hoje(), dia:$('dia').value, responsavel:$('responsavel').value, obs:$('obs').value, l:{}};
   NUMS.forEach(c => d[c]=$(c).value);
   Object.keys(LISTAS).forEach(k => d.l[k]={r:resposta(k), i:[...$('lins-'+k).children].map(e => [e.querySelector('.v').value, e.querySelector('.m').value])});
   store.set(chave, d);
 }
 function carregar(){
-  const d = store.get(chave) || {};
+  let d = store.get(chave) || {};
+  if(d.salvo !== hoje()) d = {}; // rascunho de outro dia não volta, para não lançar no dia errado
   $('dia').value = d.dia || hoje(); $('responsavel').value = d.responsavel || ''; $('obs').value = d.obs || '';
   NUMS.forEach(c => $(c).value = d[c] || '');
   Object.keys(LISTAS).forEach(k => {
